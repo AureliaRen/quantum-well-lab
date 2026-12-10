@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="一维无限深方势阱探究实验室：驻波条件、能级量子化、波函数与概率密度、叠加态波包。基础物理学 B(2) 07 班。">
+<meta name="color-scheme" content="dark">
+<title>阱中波 · 一维无限深方势阱实验室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23070b12%22/%3E%3Cpath d=%22M14 12 L14 52 L50 52 L50 12%22 fill=%22none%22 stroke=%22%234fe3c1%22 stroke-width=%223%22/%3E%3Cpath d=%22M14 32 Q23 14 32 32 T50 32%22 fill=%22none%22 stroke=%22%23ffb454%22 stroke-width=%222.5%22/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   阱中波 · 设计系统
+   依据 ui-ux-pro-max：LMS/教育产品 → Flat + Accessible；Dark Mode；Dashboard Data 字体
+   层级：1 tokens → 2 reset → 3 基础排版 → 4 布局骨架 → 5 组件 → 6 阶段 → 7 图表 → 8 档案/教师端
+   ========================================================================== */
+
+/* ---------- 1. tokens ---------- */
+:root{
+  color-scheme: dark;
+
+  /* 表面（深色，非纯黑：避免 OLED smear，保留层次） */
+  --bg:#070B12;
+  --surface:#0F1622;
+  --surface-2:#141D2B;
+  --surface-3:#1A2534;
+  --inset:#0A1018;
+  --border:#22304A;
+  --border-strong:#31456A;
+
+  /* 文本：对比度按 --surface 实测，正文 ≥ 7:1，辅助 ≥ 4.5:1 */
+  --text:#E9F1FC;        /* 15.6:1 */
+  --text-2:#B0C2DA;      /*  8.6:1 */
+  --text-3:#8195B0;      /*  5.0:1 */
+  --text-4:#6C7F9C;      /*  3.9:1 仅用于非文本装饰与 12px+ 标签的下限 */
+  --text-inv:#05121A;
+
+  /* 语义色（每色配一个可与深底对比的“ink”，用于实心按钮上的字） */
+  --accent:#4FE3C1;  --accent-ink:#04231C;
+  --accent-weak:rgba(79,227,193,.12);
+  --accent-line:rgba(79,227,193,.40);
+  --blue:#7FB2FF;    --blue-weak:rgba(127,178,255,.12);
+  --amber:#FFB454;   --amber-ink:#2A1704;  --amber-weak:rgba(255,180,84,.12);
+  --violet:#B6A0FF;  --violet-weak:rgba(182,160,255,.12);
+  --red:#FF8080;     --red-weak:rgba(255,128,128,.12);
+  --green:#5FE09A;   --green-weak:rgba(95,224,154,.12);
+
+  /* 字号阶梯 */
+  --fs-11:11px; --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px;
+  --fs-17:17px; --fs-20:20px; --fs-24:24px; --fs-30:30px; --fs-38:38px;
+
+  /* 间距（4 基数） */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:40px; --s9:56px;
+
+  /* 圆角 */
+  --r-xs:6px; --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px; --r-pill:999px;
+
+  /* 阴影 */
+  --sh-1:0 1px 2px rgba(0,0,0,.40);
+  --sh-2:0 2px 6px rgba(0,0,0,.35), 0 12px 32px -14px rgba(0,0,0,.75);
+  --sh-3:0 40px 90px -40px rgba(0,0,0,.9);
+
+  /* 动效 */
+  --t-fast:120ms; --t:200ms; --t-slow:320ms;
+  --ease:cubic-bezier(.22,.61,.36,1);
+
+  /* 字体 */
+  --font-sans:"Inter","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Mono","SF Mono",Consolas,ui-monospace,monospace;
+
+  /* 骨架 */
+  --rail:250px;
+  --content:1080px;
+
+  /* —— 兼容旧变量名（JS/内联样式仍在用） —— */
+  --bg2:var(--surface-2); --panel:var(--surface); --panel2:var(--surface-2);
+  --line:var(--border); --line2:var(--border-strong);
+  --txt:var(--text); --dim:var(--text-2); --dim2:var(--text-3);
+  --acc:var(--accent); --acc-d:#2F9E86;
+}
+
+/* ---------- 2. reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh;
+  background:
+    radial-gradient(1100px 560px at 6% -10%, #10203a 0%, transparent 62%),
+    radial-gradient(900px 520px at 102% -6%, #0b2733 0%, transparent 58%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:var(--fs-14);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-variant-numeric:tabular-nums;
+}
+img,svg,canvas{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+table{border-collapse:collapse}
+::selection{background:rgba(79,227,193,.28);color:#fff}
+
+/* 焦点环：始终可见（规范：不得移除 outline 而无替代） */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+:focus:not(:focus-visible){outline:none}
+
+/* 跳转链接（键盘用户第一站） */
+.skip{position:absolute;left:12px;top:-56px;z-index:999;padding:10px 16px;border-radius:var(--r-sm);
+  background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:var(--fs-13);
+  transition:top var(--t) var(--ease)}
+.skip:focus{top:12px}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* 屏幕阅读器播报区 */
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* 减少动效 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- 3. 排版 ---------- */
+a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+p{margin:0}
+b,strong{font-weight:600;color:var(--text)}
+.muted{color:var(--text-2)}
+.small{font-size:var(--fs-12)}
+.tiny-txt{font-size:var(--fs-11);color:var(--text-3)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* 图标基类：统一 1.5px 描边、24 网格、随字色 */
+.i{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;stroke-width:1.6;
+  fill:none;stroke-linecap:round;stroke-linejoin:round}
+.i-sm{width:15px;height:15px}
+.i-lg{width:22px;height:22px}
+
+/* ---------- 4. 布局骨架 ---------- */
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100vh}
+/* rail 未启用（登记前）时内容跨满整行，避免被窄列挤成一字一行 */
+.rail[hidden] ~ .content{grid-column:1 / -1}
+
+/* 顶栏 */
+.topbar{grid-column:1 / -1;display:flex;flex-wrap:nowrap;align-items:center;gap:var(--s3);
+  padding:0 var(--s5);height:60px;position:sticky;top:0;z-index:60;
+  background:rgba(7,11,18,.82);backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border)}
+.brand{display:inline-flex;flex:0 0 auto;align-items:center;gap:10px;color:var(--text);font-weight:650;
+  font-size:var(--fs-15);letter-spacing:.01em;padding:6px 4px;border-radius:var(--r-sm);white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(150deg,rgba(79,227,193,.22),rgba(127,178,255,.14));
+  border:1px solid var(--accent-line);color:var(--accent)}
+.brand small{font-family:var(--font-mono);font-size:var(--fs-11);color:var(--text-3);
+  letter-spacing:.16em;font-weight:400;text-transform:uppercase}
+.topbar-divider{width:1px;height:20px;background:var(--border-strong)}
+.topbar-sub{font-size:var(--fs-12);color:var(--text-3)}
+.topbar-grow{flex:1}
+.who{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;font-size:var(--fs-12);color:var(--accent);
+  font-family:var(--font-mono);padding:4px 10px;border-radius:var(--r-pill);white-space:nowrap;
+  background:var(--accent-weak);border:1px solid var(--accent-line)}
+.topbar .btn{flex:0 0 auto}
+.who:empty{display:none}
+
+/* 左侧导航 rail */
+.rail{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;
+  padding:var(--s5) var(--s4) var(--s7);border-right:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(15,22,34,.7),rgba(7,11,18,.2))}
+.rail-title{font-family:var(--font-mono);font-size:var(--fs-11);letter-spacing:.14em;
+  color:var(--text-3);text-transform:uppercase;padding:0 var(--s2);margin-bottom:var(--s3)}
+.rail-nav{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.rail-link{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border:1px solid transparent;border-radius:var(--r-sm);
+  background:transparent;color:var(--text-2);font-size:var(--fs-13);cursor:pointer;
+  min-height:44px;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.rail-link .n{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:var(--r-xs);
+  font-family:var(--font-mono);font-size:var(--fs-11);color:var(--text-3);
+  background:var(--surface-3);border:1px solid var(--border)}
+.rail-link .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-link:hover{background:var(--surface-2);color:var(--text)}
+.rail-link[aria-current="step"]{background:var(--accent-weak);border-color:var(--accent-line);color:var(--text)}
+.rail-link[aria-current="step"] .n{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rail-link.is-done .n{background:rgba(95,224,154,.16);color:var(--green);border-color:rgba(95,224,154,.4)}
+.rail-link[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.rail-link .tick{opacity:0;transition:opacity var(--t-fast)}
+.rail-link.is-done .tick{opacity:1;color:var(--green)}
+
+.rail-meter{margin:var(--s5) var(--s2) 0}
+.rail-meter .lbl{display:flex;justify-content:space-between;font-family:var(--font-mono);
+  font-size:var(--fs-11);color:var(--text-3);margin-bottom:6px}
+.rail-meter .track{height:5px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.rail-meter .track i{display:block;height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,#2F9E86,var(--accent));transition:width var(--t-slow) var(--ease)}
+
+.rail-card{margin:var(--s5) var(--s2) 0;padding:var(--s3);border:1px solid var(--border);
+  border-radius:var(--r);background:var(--surface);font-size:var(--fs-12);color:var(--text-2)}
+.rail-card .k{font-size:var(--fs-11);color:var(--text-3);margin-bottom:2px}
+.rail-card .v{font-family:var(--font-mono);font-size:var(--fs-17);color:var(--accent)}
+.rail-card .v small{font-size:var(--fs-11);color:var(--text-3);font-family:var(--font-sans)}
+
+.rail-foot{margin-top:var(--s6);padding:0 var(--s2);font-size:var(--fs-11);color:var(--text-4);line-height:1.7}
+
+/* 内容区 */
+.content{min-width:0;padding:var(--s6) var(--s7) var(--s9)}
+.wrap{max-width:var(--content);margin:0 auto;display:grid;gap:var(--s5)}
+
+
+/* ---------- 5. 通用组件 ---------- */
+.panel,.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:var(--s6);box-shadow:var(--sh-1)}
+.panel + .panel{margin-top:0}
+
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);
+  font-size:var(--fs-11);letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.lead{color:var(--text-2);font-size:var(--fs-15);line-height:1.75;margin-top:var(--s3);max-width:70ch}
+.rule{height:1px;background:var(--border);margin:var(--s5) 0;border:0}
+
+/* 按钮：最小 44×44 触控（规范 CRITICAL），按压不位移布局 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  min-height:44px;padding:0 16px;font-size:var(--fs-13);font-weight:500;color:var(--text);
+  background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r-sm);
+  cursor:pointer;white-space:nowrap;box-shadow:var(--sh-1);
+  transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),
+             color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),opacity var(--t-fast)}
+.btn:hover{background:var(--surface-3);border-color:#3f567f}
+.btn:active{background:var(--surface-3);box-shadow:none}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--surface-2);border-color:var(--border-strong)}
+
+.btn.primary{background:linear-gradient(180deg,#57E7C6,#3ACEAE);border-color:#6BF0D2;
+  color:var(--accent-ink);font-weight:650;box-shadow:0 6px 18px -10px rgba(79,227,193,.9)}
+.btn.primary:hover{background:linear-gradient(180deg,#6BF0D2,#48D8BC)}
+.btn.primary:disabled{background:var(--surface-3);color:var(--text-3);border-color:var(--border)}
+
+.btn.ghost{background:transparent;box-shadow:none;border-color:var(--border)}
+.btn.ghost:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.btn.tiny{min-height:36px;padding:0 12px;font-size:var(--fs-12);border-radius:var(--r-xs)}
+.btn.wide{width:100%}
+.btn.danger{color:var(--red);border-color:rgba(255,128,128,.35)}
+.btn.danger:hover{background:var(--red-weak);border-color:var(--red)}
+.btn .i{width:16px;height:16px}
+
+/* 表单 */
+label{display:block;font-size:var(--fs-12);color:var(--text-2);margin-bottom:6px}
+input,select,textarea{
+  display:block;width:100%;min-height:44px;padding:10px 12px;
+  font-size:var(--fs-14);color:var(--text);background:var(--inset);
+  border:1px solid var(--border-strong);border-radius:var(--r-sm);
+  transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+input::placeholder,textarea::placeholder{color:var(--text-4)}
+input:hover,textarea:hover,select:hover{border-color:#3f567f}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(79,227,193,.18)}
+textarea{resize:vertical;line-height:1.7;min-height:88px}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(255,128,128,.14)}
+/* 内联错误（规范：错误就在字段旁，关联 aria-describedby） */
+.field-err{display:flex;align-items:center;gap:6px;font-size:var(--fs-12);
+  color:var(--red);margin-top:4px;min-height:0}
+.field-err:empty{display:none}
+.field-err .i{width:14px;height:14px}
+.err-summary{border:1px solid rgba(255,128,128,.45);background:var(--red-weak);
+  border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin-bottom:var(--s4)}
+.err-summary h2{font-size:var(--fs-13);color:var(--red);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.err-summary ul{margin:0;padding-left:20px;font-size:var(--fs-12);color:var(--text-2)}
+.err-summary a{color:var(--red);text-decoration:underline}
+.req{color:var(--amber);font-size:var(--fs-11);font-weight:500}
+.opt{color:var(--text-4);font-size:var(--fs-11)}
+.mini-label{font-size:var(--fs-12);color:var(--text-3);margin:var(--s2) 0 6px}
+
+/* 徽标 / 标签 */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-11);
+  font-family:var(--font-mono);padding:3px 9px;border-radius:var(--r-pill);
+  border:1px solid var(--border-strong);color:var(--text-2);background:var(--surface-2)}
+.badge.A{color:var(--green);border-color:rgba(95,224,154,.45);background:var(--green-weak)}
+.badge.B{color:var(--amber);border-color:rgba(255,180,84,.45);background:var(--amber-weak)}
+.badge.C{color:var(--red);border-color:rgba(255,128,128,.45);background:var(--red-weak)}
+
+/* toast：aria-live 容器，非打断式 */
+.toast{position:fixed;right:var(--s6);bottom:var(--s6);transform:translateY(14px);
+  display:flex;align-items:flex-start;gap:8px;max-width:min(92vw,420px);
+  padding:12px 16px;border-radius:var(--r);font-size:var(--fs-13);line-height:1.6;
+  background:var(--surface-3);border:1px solid var(--accent-line);color:var(--text);
+  box-shadow:var(--sh-2);opacity:0;pointer-events:none;z-index:300;
+  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.toast.on{opacity:1;transform:translateY(0)}
+@media (max-width:640px){
+  .toast{left:var(--s3);right:var(--s3);bottom:var(--s3);max-width:none;transform:translateY(14px)}
+  .toast.on{transform:translateY(0)}
+}
+
+/* ---------- 6. 入学页 ---------- */
+.enroll{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:var(--s8);
+  align-items:center;padding:var(--s8) var(--s7)}
+@media (max-width:900px){.enroll{grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:var(--s5)}}
+.enroll h1{font-size:var(--fs-30);line-height:1.28;margin-top:var(--s4);letter-spacing:-.02em}
+@media (max-width:640px){.enroll h1{font-size:var(--fs-24)}}
+.enroll h1 b{color:var(--accent);font-weight:650}
+.enroll-form{display:grid;gap:var(--s1);margin-top:var(--s6);max-width:420px}
+.enroll-form .field{display:grid;gap:0}
+.enroll-form .field label{margin-top:0}
+.enroll-form .field + .field{margin-top:var(--s3)}
+.privacy{font-size:var(--fs-11);color:var(--text-4);margin-top:var(--s5);line-height:1.75;max-width:44ch}
+#profileStatus{font-size:var(--fs-12);color:var(--accent);min-height:20px;margin-top:var(--s2)}
+.enroll-art{position:relative;border-radius:var(--r-lg);overflow:hidden;
+  border:1px solid var(--border);background:var(--inset);box-shadow:var(--sh-2)}
+.enroll-art svg{width:100%;height:auto}
+.enroll-art-caption{font-family:var(--font-mono);font-size:var(--fs-11);color:var(--text-3);
+  padding:8px 14px 10px;text-align:right;border-top:1px solid var(--border);background:var(--inset)}
+
+/* ---------- 7. 阶段与流程 ---------- */
+.flow{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;
+  padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r);
+  background:rgba(15,22,34,.6)}
+.flow-steps{display:flex;gap:var(--s2);flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-12);color:var(--text-3);
+  padding:5px 11px;border-radius:var(--r-pill);border:1px solid var(--border);
+  background:var(--surface-2);transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+.step .dot{width:6px;height:6px;border-radius:50%;background:var(--border-strong);flex:0 0 6px}
+.step.on{color:var(--text);border-color:var(--accent-line);background:var(--accent-weak)}
+.step.on .dot{background:var(--accent);box-shadow:0 0 8px rgba(79,227,193,.9)}
+.step.done{color:var(--text-2);border-color:rgba(95,224,154,.3)}
+.step.done .dot{background:var(--green)}
+.flow-progress{flex:1;min-width:80px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.flow-progress i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#2F9E86,var(--accent));transition:width var(--t-slow) var(--ease)}
+.flow-label{display:flex;gap:10px;font-family:var(--font-mono);font-size:var(--fs-11);color:var(--text-3)}
+
+/* 证据条 */
+.evidence-bar{border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s4) var(--s5);
+  background:linear-gradient(180deg,rgba(79,227,193,.06),rgba(15,22,34,.9) 70%)}
+.evidence-bar-head{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:var(--s4);flex-wrap:wrap}
+.evidence-bar h2{margin-top:4px;font-size:var(--fs-15);display:flex;align-items:baseline;gap:8px}
+#recordCount{font-family:var(--font-mono);font-size:var(--fs-20);color:var(--accent);font-weight:600}
+.evidence-actions{display:flex;gap:var(--s2);flex-wrap:wrap}
+.evidence-note{font-size:var(--fs-12);color:var(--text-3);margin-top:var(--s2);line-height:1.7}
+.record-list{margin-top:var(--s3);max-height:240px;overflow:auto;
+  border:1px solid var(--border);border-radius:var(--r-sm);background:var(--inset)}
+
+/* 阶段卡片 */
+.stage{padding:var(--s7)}
+@media (max-width:700px){.stage{padding:var(--s5)}}
+.stage-head h1{font-size:var(--fs-24);margin-top:var(--s3);letter-spacing:-.02em}
+@media (max-width:640px){.stage-head h1{font-size:var(--fs-20)}}
+.stage-foot{display:flex;justify-content:space-between;align-items:center;gap:var(--s4);
+  margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--border);flex-wrap:wrap}
+.stage-foot .muted{font-size:var(--fs-12);max-width:52ch}
+
+/* 题目卡片 */
+.question-list{display:grid;gap:var(--s3);margin-top:var(--s5)}
+.q-card{border:1px solid var(--border);border-radius:var(--r);padding:var(--s4) var(--s5);
+  background:var(--surface-2);transition:border-color var(--t) var(--ease)}
+.q-card:hover{border-color:var(--border-strong)}
+.q-card.is-answered{border-color:rgba(79,227,193,.28)}
+.q-head{display:flex;gap:var(--s3);align-items:baseline}
+.q-no{font-family:var(--font-mono);font-size:var(--fs-12);color:var(--accent);flex:0 0 28px}
+.q-text{font-size:var(--fs-14);font-weight:500;line-height:1.65;color:var(--text)}
+.q-opts{display:grid;gap:4px;margin:var(--s3) 0 0 28px}
+@media (max-width:560px){.q-opts,.q-why{margin-left:0}}
+/* 选项：整行可点，高度 ≥44，圆点自绘以保证深色下可见 */
+.opt-row{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-13);color:var(--text-2);
+  cursor:pointer;padding:10px 12px;min-height:44px;border-radius:var(--r-sm);
+  border:1px solid transparent;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.opt-row:hover{background:var(--surface-3);border-color:var(--border)}
+/* 单选圆点自绘：深色下默认控件太淡，选中/未选中都要看得见 */
+.opt-row input[type=radio]{
+  appearance:none;-webkit-appearance:none;width:18px;height:18px;min-height:0;flex:0 0 18px;
+  margin:2px 0 0;padding:0;border:2px solid var(--border-strong);border-radius:50%;
+  background:var(--inset);cursor:pointer;display:grid;place-items:center;
+  transition:border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease)}
+.opt-row input[type=radio]:hover{border-color:var(--text-3)}
+.opt-row input[type=radio]:checked{border-color:var(--accent);background:var(--accent)}
+.opt-row input[type=radio]:checked::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-ink)}
+.opt-row input[type=radio]:disabled{cursor:not-allowed;opacity:.6}
+.opt-row input[type=radio]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt-row.sel{background:var(--accent-weak);border-color:var(--accent-line);color:var(--text)}
+.q-why{margin:var(--s3) 0 0 28px}
+.q-why textarea{font-size:var(--fs-13);min-height:64px}
+
+/* 概念 */
+.concept-tabs{display:flex;gap:var(--s2);margin-top:var(--s5);flex-wrap:wrap}
+.ctab{font-size:var(--fs-12);color:var(--text-2);background:transparent;border:1px solid var(--border);
+  border-radius:var(--r-pill);padding:8px 15px;min-height:38px;cursor:pointer;
+  transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast)}
+.ctab:hover{border-color:var(--border-strong);color:var(--text)}
+.ctab.on{color:var(--text);border-color:var(--accent-line);background:var(--accent-weak)}
+.concept-body{margin-top:var(--s4);border:1px solid var(--border);border-radius:var(--r);
+  padding:var(--s5);background:var(--surface-2);min-height:200px}
+.concept-body h3{font-size:var(--fs-17);color:var(--accent);margin-bottom:var(--s3)}
+.concept-body p{color:var(--text-2);font-size:var(--fs-14);margin:var(--s3) 0;line-height:1.8}
+.concept-body p b{color:var(--text)}
+.formula{display:inline-block;font-family:var(--font-mono);font-size:var(--fs-15);color:var(--text);
+  background:var(--inset);border:1px solid var(--border-strong);border-left:3px solid var(--accent);
+  border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin:var(--s3) 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s5);margin:var(--s3) 0;font-size:var(--fs-13)}
+.kv dt{font-family:var(--font-mono);color:var(--accent);white-space:nowrap}
+.kv dd{margin:0;color:var(--text-2)}
+
+/* ---------- 8. 实验区 ---------- */
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -60% auto;width:340px;height:340px;
+  border-radius:50%;background:radial-gradient(circle,rgba(79,227,193,.14),transparent 68%);
+  pointer-events:none}
+.hero h1{font-size:var(--fs-24) !important;margin:var(--s3) 0 var(--s2) !important;line-height:1.35 !important}
+.hero .lead{max-width:64ch}
+.hero .badges{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s4)}
+
+.task-tabs{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s4) 0}
+.ttab{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:1px;font-size:var(--fs-13);color:var(--text-2);line-height:1.35;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:8px 15px;min-height:48px;cursor:pointer;
+  transition:border-color var(--t-fast),color var(--t-fast),background var(--t-fast)}
+.ttab:hover{border-color:var(--border-strong);color:var(--text)}
+.ttab.on{border-color:var(--accent-line);color:var(--text);background:var(--accent-weak)}
+.ttab .st{font-family:var(--font-mono);font-size:var(--fs-11);color:var(--text-3);margin-left:0}
+.ttab.on .st{color:var(--accent)}
+.ttab.done .st{color:var(--green)}
+
+.task-head{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:var(--s4);flex-wrap:wrap;padding-bottom:var(--s4);border-bottom:1px solid var(--border)}
+.task-head h2{font-size:var(--fs-20);margin-top:var(--s2);letter-spacing:-.01em}
+.task-head p{color:var(--text-2);font-size:var(--fs-13);margin-top:6px;max-width:66ch;line-height:1.7}
+.task-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);
+  font-size:var(--fs-11);padding:4px 11px;border-radius:var(--r-pill);
+  border:1px solid var(--border-strong);color:var(--text-2);white-space:nowrap}
+.task-chip.done{color:var(--green);border-color:rgba(95,224,154,.45);background:var(--green-weak)}
+
+.task-grid{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr);
+  gap:var(--s5);margin-top:var(--s5);align-items:start}
+@media (max-width:1080px){.task-grid{grid-template-columns:minmax(0,1fr)}}
+
+.block{border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);
+  padding:var(--s4);margin-bottom:var(--s3)}
+.block-head{display:flex;align-items:center;gap:10px;margin-bottom:var(--s3)}
+.block-head h3{font-size:var(--fs-13);letter-spacing:.01em}
+.block-head .num{width:22px;height:22px;flex:0 0 22px;border-radius:var(--r-xs);
+  display:grid;place-items:center;font-family:var(--font-mono);font-size:var(--fs-11);font-weight:600;
+  background:var(--accent);color:var(--accent-ink)}
+.block-head .num.soft{background:var(--surface-3);color:var(--text-2);border:1px solid var(--border-strong)}
+.lock-tag{font-family:var(--font-mono);font-size:var(--fs-11);color:var(--amber);margin-left:auto;
+  display:inline-flex;align-items:center;gap:5px}
+.lock-tag.ok{color:var(--green)}
+.sim-tip{font-size:var(--fs-11);color:var(--text-4);margin-left:auto}
+
+/* 控件 */
+.controls{display:grid;gap:var(--s4)}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
+  font-size:var(--fs-12);color:var(--text-2);margin-bottom:var(--s2)}
+.ctl label b{font-family:var(--font-mono);color:var(--accent);font-weight:600;font-size:var(--fs-13)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;padding:0;
+  background:transparent;border:0;border-radius:0;min-height:22px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--surface-3)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;
+  border-radius:50%;background:var(--accent);border:2px solid #0B1220;cursor:pointer;
+  box-shadow:0 0 0 4px rgba(79,227,193,.18)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(79,227,193,.4)}
+input[type=range]:disabled::-webkit-slider-thumb{background:var(--text-4);box-shadow:none}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--surface-3);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:2px solid #0B1220;border-radius:50%;
+  background:var(--accent);cursor:pointer}
+.preset-row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
+
+/* 图表卡 */
+.chart-card{border:1px solid var(--border);border-radius:var(--r);background:var(--inset);
+  padding:var(--s3) var(--s4) var(--s3);margin-top:var(--s3)}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
+  margin-bottom:var(--s2);flex-wrap:wrap}
+.chart-head h4{font-size:var(--fs-13);color:var(--text);font-weight:550}
+.chart-head h4 span{font-family:var(--font-mono);color:var(--text-3);font-size:var(--fs-11);font-weight:400;margin-left:6px}
+.chart-actions{display:flex;gap:var(--s2);align-items:center}
+canvas{width:100%;border-radius:var(--r-xs)}
+/* 固定 CSS 高度：避免 height 属性 ↔ devicePixelRatio 回写自激 */
+#eaCanvas{height:200px}
+#levelCanvas{height:220px}
+#psiCanvas{height:240px}
+#packetCanvas{height:240px}
+.chart-caption{font-size:var(--fs-11);color:var(--text-3);margin-top:var(--s2);
+  font-family:var(--font-mono);line-height:1.6}
+/* 图表数据摘要（a11y fallback：不只靠图形传达信息） */
+.chart-data{margin-top:var(--s2);font-size:var(--fs-11);color:var(--text-3)}
+.chart-data summary{cursor:pointer;padding:4px 0;min-height:28px;color:var(--text-3);
+  list-style:none;display:flex;align-items:center;gap:6px}
+.chart-data summary::-webkit-details-marker{display:none}
+.chart-data summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform var(--t-fast)}
+.chart-data[open] summary::before{transform:rotate(90deg)}
+.chart-data summary:hover{color:var(--text-2)}
+.chart-data table{width:100%;margin-top:var(--s2);font-family:var(--font-mono)}
+.chart-data th,.chart-data td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--border)}
+.chart-data th{color:var(--text-3);font-weight:500}
+
+/* 图例：线型 + 颜色双编码（不单靠颜色） */
+.legend{display:flex;gap:var(--s4);flex-wrap:wrap;font-size:var(--fs-11);color:var(--text-2);
+  margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid currentColor}
+.legend i.dash{border-top-style:dashed}
+.legend i.dot{border-top-style:dotted;border-top-width:3px}
+
+/* 读数表 */
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:0 var(--s5);margin-top:var(--s3)}
+.ro{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);
+  padding:6px 0;border-bottom:1px dashed rgba(49,69,106,.55)}
+.ro .k{font-size:var(--fs-12);color:var(--text-3)}
+.ro .v{font-family:var(--font-mono);font-size:var(--fs-13);color:var(--text);text-align:right}
+.ro .v b{color:var(--accent);font-weight:600}
+
+/* 边界提示：不用纯色承载（带图标 + 文案） */
+.boundary{margin-top:var(--s3);font-size:var(--fs-12);line-height:1.7;color:var(--amber);
+  background:var(--amber-weak);border:1px solid rgba(255,180,84,.28);
+  border-radius:var(--r-sm);padding:10px 12px;display:flex;gap:8px;align-items:flex-start}
+.boundary:empty{display:none}
+.boundary .i{color:var(--amber);margin-top:2px}
+
+.sim-actions{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);flex-wrap:wrap}
+.data-table-wrap{margin-top:var(--s3);max-height:220px;overflow:auto;
+  border:1px solid var(--border);border-radius:var(--r-sm);background:var(--inset)}
+.data-table{width:100%;font-family:var(--font-mono);font-size:var(--fs-11)}
+.data-table th,.data-table td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table th{color:var(--text-3);font-weight:500;position:sticky;top:0;background:var(--surface-2);z-index:1}
+.data-table td.d{color:var(--text-3)}
+
+/* 提示与状态 */
+.hint-list{margin:0;padding-left:18px;color:var(--text-2);font-size:var(--fs-12);line-height:1.85}
+.hint-list li::marker{color:var(--accent)}
+.hint-list li + li{margin-top:4px}
+#taskSubmitStatus{min-height:20px;margin-top:var(--s2);font-size:var(--fs-12);line-height:1.6}
+.ok-txt{color:var(--green)}
+.warn-txt{color:var(--amber)}
+.bad-txt{color:var(--red)}
+.done-note{font-size:var(--fs-12);color:var(--green);margin-top:var(--s3)}
+
+/* ---------- 9. 档案 ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);margin-top:var(--s5)}
+.stat{border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);padding:var(--s4)}
+.stat .k{font-size:var(--fs-11);color:var(--text-3);letter-spacing:.02em}
+.stat .v{font-family:var(--font-mono);font-size:var(--fs-24);color:var(--text);margin-top:4px;line-height:1.2}
+.stat .v small{font-size:var(--fs-12);color:var(--text-3);font-family:var(--font-sans);margin-left:2px;font-weight:400}
+.stat .v.ok{color:var(--green)}
+.stat .v.warn{color:var(--amber)}
+.stat .v.bad{color:var(--red)}
+.bar-row{display:grid;grid-template-columns:132px minmax(0,1fr) 56px;gap:var(--s3);
+  align-items:center;margin:var(--s2) 0;font-size:var(--fs-12);color:var(--text-2)}
+@media (max-width:520px){.bar-row{grid-template-columns:minmax(0,1fr) 52px}.bar-row > .k{grid-column:1/-1;margin-bottom:2px}}
+.bar{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2F9E86,var(--accent));
+  transition:width var(--t-slow) var(--ease)}
+.bar i.amber{background:linear-gradient(90deg,#B87A2C,var(--amber))}
+.bar i.red{background:linear-gradient(90deg,#B04545,var(--red))}
+.level-card{display:flex;gap:var(--s4);align-items:center;border:1px solid var(--border);
+  border-radius:var(--r);padding:var(--s4) var(--s5);background:var(--surface-2)}
+.level-badge{width:58px;height:58px;flex:0 0 58px;border-radius:var(--r);display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:var(--fs-24);font-weight:700}
+.lv-A{background:var(--green-weak);color:var(--green);border:1px solid rgba(95,224,154,.4)}
+.lv-B{background:var(--amber-weak);color:var(--amber);border:1px solid rgba(255,180,84,.4)}
+.lv-C{background:var(--red-weak);color:var(--red);border:1px solid rgba(255,128,128,.4)}
+.err-card{border:1px solid var(--border);border-left:3px solid var(--red);border-radius:var(--r-sm);
+  padding:var(--s3) var(--s4);background:var(--surface-2);margin-top:var(--s2)}
+.err-card .code{font-family:var(--font-mono);font-size:var(--fs-11);color:var(--red);
+  background:var(--red-weak);border:1px solid rgba(255,128,128,.35);border-radius:4px;padding:1px 7px}
+.err-card .name{font-size:var(--fs-13);color:var(--text);font-weight:550}
+.err-card .fix{font-size:var(--fs-12);color:var(--text-2);margin-top:4px;line-height:1.7}
+.ba-table{width:100%;font-size:var(--fs-12);margin-top:var(--s3)}
+.ba-table th,.ba-table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.ba-table th{color:var(--text-3);font-weight:500;font-size:var(--fs-11)}
+.ba-table td{color:var(--text-2)}
+.ba-table .st-tag{font-family:var(--font-mono);font-size:var(--fs-11);padding:2px 8px;border-radius:var(--r-pill);white-space:nowrap}
+.st-keep{color:var(--green);background:var(--green-weak);border:1px solid rgba(95,224,154,.35)}
+.st-flip{color:var(--accent);background:var(--accent-weak);border:1px solid var(--accent-line)}
+.st-back{color:var(--red);background:var(--red-weak);border:1px solid rgba(255,128,128,.35)}
+.st-miss{color:var(--amber);background:var(--amber-weak);border:1px solid rgba(255,180,84,.35)}
+
+/* ---------- 10. 教师端 ---------- */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:flex-start;justify-content:center;
+  padding:var(--s7) var(--s4);overflow:auto;background:rgba(4,7,12,.78);
+  backdrop-filter:blur(8px) saturate(120%)}
+.modal.on{display:flex}
+.modal-box{width:min(1080px,100%);background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-lg);padding:var(--s6);box-shadow:var(--sh-3)}
+@media (max-width:640px){.modal{padding:var(--s4) var(--s2)}.modal-box{padding:var(--s4)}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s4);
+  padding-bottom:var(--s4);border-bottom:1px solid var(--border)}
+.modal-head h2{font-size:var(--fs-20);margin-top:var(--s2)}
+.modal-head p{max-width:62ch;line-height:1.7;margin-top:var(--s2)}
+.tbl-wrap{max-height:min(52vh,420px);overflow:auto;margin-top:var(--s4);
+  border:1px solid var(--border);border-radius:var(--r-sm);background:var(--inset)}
+.tbl{width:100%;font-family:var(--font-mono);font-size:var(--fs-11)}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl th{color:var(--text-3);font-weight:500;position:sticky;top:0;background:var(--surface-2);z-index:1}
+.tbl tbody tr:hover td{background:rgba(79,227,193,.05)}
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:var(--s3);margin-top:var(--s4)}
+.tcard{border:1px solid var(--border);border-radius:var(--r);padding:var(--s4);background:var(--surface-2)}
+.tcard .k{font-size:var(--fs-11);color:var(--text-3)}
+.tcard .v{font-family:var(--font-mono);font-size:var(--fs-20);color:var(--accent);margin-top:2px}
+.tcard ul{margin:var(--s2) 0 0;padding-left:16px;font-size:var(--fs-11);color:var(--text-2);line-height:1.7}
+
+/* 流程导航统一由 rail 承担（桌面竖排 / 移动横滑），flow 条只保留给打印与无 JS 兜底 */
+.flow{display:none}
+
+/* ---------- 11. 打印 ---------- */
+
+/* 响应式：≤1180 收窄 rail，≤1024 变顶部横滑 */
+@media (max-width:1180px){
+  :root{--rail:210px}
+  .content{padding:var(--s5) var(--s5) var(--s8)}
+}
+@media (max-width:1024px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .rail{position:sticky;top:60px;height:auto;border-right:0;border-bottom:1px solid var(--border);
+    padding:var(--s3) var(--s4);background:rgba(10,16,24,.92);backdrop-filter:blur(12px);z-index:40}
+  .rail-title,.rail-card,.rail-foot{display:none}
+  .rail-nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;
+    gap:var(--s2);padding-bottom:2px;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .rail-nav::-webkit-scrollbar{display:none}
+  .rail-link{min-height:38px;padding:6px 12px;white-space:nowrap;gap:6px}
+  .rail-link .n{width:20px;height:20px;flex-basis:20px;font-size:10px}
+  .rail-link .tick{display:none}
+  .rail-meter .lbl{margin-bottom:4px}
+  .rail-link .lb{overflow:visible}
+  .rail-meter{margin:var(--s2) 0 0}
+  .content{padding:var(--s5) var(--s4) var(--s8)}
+}
+/* 触屏尺寸：次级按钮也补到 44 高（桌面可用 36 的紧凑档） */
+@media (max-width:1024px){
+  .btn.tiny{min-height:44px;padding:0 14px}
+  .ctab{min-height:44px}
+}
+@media (max-width:640px){
+  .topbar{padding:0 var(--s3);gap:var(--s2);height:56px}
+  .topbar-sub,.topbar-divider,.who{display:none}
+  .brand small{display:none}
+  .rail{top:56px;padding:var(--s2) var(--s3)}
+  .content{padding:var(--s4) var(--s3) var(--s8)}
+  .panel,.card{padding:var(--s4);border-radius:var(--r)}
+  .stage{padding:var(--s4)}
+  .lead{font-size:var(--fs-14)}
+  .stat .v{font-size:var(--fs-20)}
+  .modal{padding:var(--s3) var(--s2)}
+  .modal-box{padding:var(--s4);border-radius:var(--r)}
+  .level-card{flex-direction:column;align-items:flex-start;gap:var(--s3)}
+  .level-badge{width:48px;height:48px;flex-basis:48px;font-size:var(--fs-20)}
+}
+
+/* 移动端横向 chips 的右缘渐隐，提示还可以继续滑 */
+@media (max-width:1024px){
+  /* rail 本身是 sticky（定位元素），::after 以它为包含块，不要再加 position 覆盖，否则会顶掉吸附 */
+  .rail::after{content:"";position:absolute;right:0;top:0;bottom:0;width:18px;pointer-events:none;
+    background:linear-gradient(90deg,rgba(10,16,24,0),rgba(10,16,24,.88))}
+}
+
+@media print{
+  body{background:#fff;color:#111}
+  .rail,.topbar,.evidence-bar,.task-tabs,.toast,.skip{display:none !important}
+  .shell{display:block}
+  .panel,.card{break-inside:avoid;border-color:#ccc;box-shadow:none}
+  canvas{max-width:100%}
+}
+
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">跳到主要内容</a>
+<div id="live" role="status" aria-live="polite"></div>
+
+<!-- 图标 sprite：统一几何、1.6 描边、随字色，不用 emoji 做结构图标 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="ic-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20z"/></symbol>
+  <symbol id="ic-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 17V5"/><path d="M7 9l5-5 5 5"/><path d="M4 21h16"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="3.5" cy="12" r="1.2"/><circle cx="3.5" cy="18" r="1.2"/></symbol>
+  <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 9v5"/><circle cx="12" cy="17.6" r=".8"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".8"/></symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 21h14"/></symbol>
+  <symbol id="ic-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4 20h16L14 9V3"/><path d="M7 14h10"/></symbol>
+  <symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-5M12 16V7M16 16v-8"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="ic-teacher" viewBox="0 0 24 24"><path d="M3 6h18v11H3z"/><path d="M8 21h8"/><path d="M9 11h6"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol id="ic-wave" viewBox="0 0 24 24"><path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 4-4 5-2"/></symbol>
+</svg>
+
+<div class="shell">
+
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome">
+      <span class="mark" aria-hidden="true"><svg class="i i-sm"><use href="#ic-wave"/></svg></span>
+      <span>阱中波</span>
+      <small>WELL · LAB</small>
+    </a>
+    <span class="topbar-divider" aria-hidden="true"></span>
+    <span class="topbar-sub">一维无限深方势阱 · 探究学习</span>
+    <span class="topbar-grow"></span>
+    <span class="who" id="enrolledName"></span>
+    <button class="btn ghost tiny" id="reviewConcepts" hidden>
+      <svg class="i i-sm" aria-hidden="true"><use href="#ic-book"/></svg>回顾概念
+    </button>
+    <button class="btn ghost tiny" id="openTeacher">
+      <svg class="i i-sm" aria-hidden="true"><use href="#ic-teacher"/></svg>教师端
+    </button>
+  </header>
+
+  <aside class="rail" id="rail" hidden aria-label="学习流程导航">
+    <div class="rail-title">学习流程</div>
+    <ul class="rail-nav" id="railNav"></ul>
+    <div class="rail-meter">
+      <div class="lbl"><span>整体进度</span><span id="railPctNum">0%</span></div>
+      <div class="track"><i id="railPct"></i></div>
+    </div>
+    <div class="rail-card">
+      <div class="k">探究记录</div>
+      <div class="v"><span id="railRecs">0</span> <small>条</small></div>
+    </div>
+    <p class="rail-foot">数据只留在本机浏览器。随时可导出，交不交给老师由你决定。</p>
+  </aside>
+
+  <div class="content">
+  <main id="main" class="wrap">
+
+    <section id="enrollment" class="panel enroll">
+      <div>
+        <div class="eyebrow"><svg class="i i-sm" aria-hidden="true"><use href="#ic-flask"/></svg>驻波 / 波函数 / 能级量子化 · 第 13 章</div>
+        <h1>把电子关进一堵<b>墙</b>里，<br>它还能随便站吗？</h1>
+        <p class="lead">先写下你的直觉，再动手改井宽和量子数，最后用读到的数值解释：你对「量子化」的理解，究竟变了什么。</p>
+
+        <form id="enrollmentForm" class="enroll-form" autocomplete="off" novalidate>
+          <div class="err-summary" id="enrollErr" role="alert" hidden tabindex="-1">
+            <h2><svg class="i i-sm" aria-hidden="true"><use href="#ic-alert"/></svg>还有信息没填完</h2>
+            <ul id="enrollErrList"></ul>
+          </div>
+
+          <div class="field">
+            <label for="studentNumber">学号 <span class="req">必填</span></label>
+            <input id="studentNumber" name="studentNumber" required maxlength="40"
+                   pattern="[A-Za-z0-9_-]{2,40}" placeholder="例如 25076201"
+                   aria-describedby="studentNumberErr" autocomplete="off" inputmode="numeric">
+            <p class="field-err" id="studentNumberErr"></p>
+          </div>
+
+          <div class="field">
+            <label for="fullName">姓名 <span class="req">必填</span></label>
+            <input id="fullName" name="fullName" required maxlength="40" placeholder="请输入姓名"
+                   aria-describedby="fullNameErr" autocomplete="off">
+            <p class="field-err" id="fullNameErr"></p>
+          </div>
+
+          <div class="field">
+            <label for="learnerGroup">班级或小组 <span class="opt">（选填）</span></label>
+            <input id="learnerGroup" name="learnerGroup" maxlength="60" placeholder="例如：07 班 / 第 14 组"
+                   aria-describedby="learnerGroupErr" autocomplete="off">
+            <p class="field-err" id="learnerGroupErr"></p>
+          </div>
+
+          <button class="btn primary wide" type="submit" style="margin-top:16px">
+            开始学习 <svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg>
+          </button>
+          <p id="profileStatus" role="status"></p>
+        </form>
+
+        <p class="privacy">信息只保存在本浏览器，随你主动导出的学习档案交给教师。前测与后测不计分、不排名，只用来对照你理解的变化。不填写无法使用本页。</p>
+      </div>
+
+      <div class="enroll-art" aria-hidden="true">
+        <svg viewBox="0 0 460 300" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="wellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4fe3c1" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#4fe3c1" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect x="40" y="60" width="380" height="190" fill="url(#wellGrad)"/>
+          <path d="M40 250 L40 60" stroke="#ffb454" stroke-width="2.6" stroke-opacity=".85" stroke-linecap="round"/>
+          <path d="M420 250 L420 60" stroke="#ffb454" stroke-width="2.6" stroke-opacity=".85" stroke-linecap="round"/>
+          <path d="M40 250 L420 250" stroke="#31456a" stroke-width="1.4"/>
+          <path d="M40 250 C100 90 160 90 210 210 S320 90 420 250" fill="none" stroke="#4fe3c1" stroke-width="2.2" stroke-opacity=".95"/>
+          <path d="M40 250 C90 160 140 160 190 235 S300 160 420 250" fill="none" stroke="#b6a0ff" stroke-width="1.7" stroke-opacity=".8" stroke-dasharray="5 5"/>
+          <path d="M40 250 C80 205 120 205 160 245 S280 205 420 250" fill="none" stroke="#7fb2ff" stroke-width="1.3" stroke-opacity=".65" stroke-dasharray="2 4"/>
+          <circle cx="210" cy="210" r="3.6" fill="#ffb454"/>
+          <circle cx="118" cy="203" r="2.8" fill="#4fe3c1"/>
+          <text x="46" y="52" fill="#8195b0" font-size="11" font-family="ui-monospace,Consolas,monospace">U = ∞</text>
+          <text x="392" y="52" fill="#8195b0" font-size="11" font-family="ui-monospace,Consolas,monospace">U = ∞</text>
+        </svg>
+        <div class="enroll-art-caption">U = 0 (0 &lt; x &lt; a)　n = 1 / 2 / 3 驻波　节点 = n − 1</div>
+      </div>
+    </section>
+
+    <div id="learningContent" hidden>
+
+      <div class="flow">
+        <div class="flow-steps" id="stepper"></div>
+        <div class="flow-progress"><i id="progressBar"></i></div>
+        <div class="flow-label"><span id="progressLabel">第 1 / 5 步</span><span id="progressHint">先写下直觉</span></div>
+      </div>
+
+      <section id="stage-pretest" class="panel stage">
+        <div class="stage-head">
+          <div class="eyebrow">01 / PRE-TEST · 前测</div>
+          <h1>先别算，凭直觉回答</h1>
+          <p class="lead">这 5 题不看公式、不计分。只想留下你此刻的想法，等做完实验再回头对照 —— 理解的变化，才是这次学习的证据。</p>
+        </div>
+        <div id="pretestQuestions" class="question-list"></div>
+        <div class="stage-foot">
+          <p class="muted">每题请选一个答案，并写下「为什么这么想」。理由比答案更重要。</p>
+          <button class="btn primary" id="pretestSubmit">保存直觉，进入概念 <svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+        </div>
+        <div class="done-note" id="pretestDone" hidden></div>
+      </section>
+
+      <section id="stage-concepts" class="panel stage" hidden>
+        <div class="stage-head">
+          <div class="eyebrow">02 / CONCEPTS · 概念导读</div>
+          <h1>三块积木，先看清各自管什么</h1>
+          <p class="lead">不求背下公式，只求知道「哪个量在决定什么」。随时可以点顶部「回顾概念」回来。</p>
+        </div>
+        <div class="concept-tabs" id="conceptTabs" role="tablist" aria-label="概念分节"></div>
+        <div class="concept-body" id="conceptBody" role="tabpanel" tabindex="0"></div>
+        <div class="stage-foot">
+          <p class="muted">读完后就可以进实验室了；实验中若忘了，随时回来。</p>
+          <button class="btn primary" id="conceptsDone">进入实验 <svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <section id="stage-experiment" hidden>
+        <section class="panel hero" style="margin-bottom:16px">
+          <div class="eyebrow">03 / EXPERIMENT · 控制变量实验</div>
+          <h1>让曲线说话，而不是让直觉说话</h1>
+          <p class="lead">三个任务，一条主线：<b style="color:var(--accent)">先预测 → 只改一个参数 → 用数据解释</b>。每次改动都会被记下来，包括你犹豫了多久。</p>
+          <div class="badges">
+            <span class="badge">一维无限深方势阱</span>
+            <span class="badge">定态与叠加态</span>
+            <span class="badge">参数可调</span>
+            <span class="badge">无需登录</span>
+          </div>
+        </section>
+
+        <div class="task-tabs" id="taskTabs" role="tablist" aria-label="实验任务"></div>
+
+        <section class="panel workspace" id="workspace">
+          <div class="task-head">
+            <div>
+              <div class="eyebrow" id="taskEyebrow"></div>
+              <h2 id="taskTitle"></h2>
+              <p id="taskGoal"></p>
+            </div>
+            <span class="task-chip" id="taskChip">进行中</span>
+          </div>
+
+          <div class="task-grid">
+            <div class="task-left">
+              <div class="block predict-block">
+                <div class="block-head"><span class="num">A</span><h3>先预测</h3><span class="lock-tag" id="predictLock">未锁定</span></div>
+                <div id="predictQuestion"></div>
+                <button class="btn primary wide" id="lockPredict" style="margin-top:12px">
+                  <svg class="i" aria-hidden="true"><use href="#ic-lock"/></svg>锁定预测，开始调参
+                </button>
+              </div>
+
+              <div class="block hint-block">
+                <div class="block-head"><span class="num soft">?</span><h3>思考支架</h3></div>
+                <div id="hintContent"></div>
+              </div>
+
+              <div class="block explain-block">
+                <div class="block-head"><span class="num">C</span><h3>用证据解释</h3></div>
+                <div id="explainQuestion"></div>
+                <label for="explainText" class="mini-label">把你的理由写清楚（引用你读到的数值或曲线变化）</label>
+                <textarea id="explainText" rows="4" aria-describedby="taskSubmitStatus"
+                          placeholder="例如：把 a 从 1.0 nm 增到 2.0 nm 时，E1 由 0.376 eV 变为 0.094 eV，正好是四分之一，说明 E 与 a 的平方成反比。"></textarea>
+                <button class="btn primary wide" id="submitTask" style="margin-top:12px">
+                  提交本任务 <svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg>
+                </button>
+                <p id="taskSubmitStatus" role="status"></p>
+              </div>
+            </div>
+
+            <div class="task-right">
+              <div class="block sim-block">
+                <div class="block-head"><span class="num">B</span><h3>动手实验</h3><span class="sim-tip">只改一个变量，比较才有意义</span></div>
+                <div class="controls" id="controls"></div>
+                <div class="preset-row" id="presets"></div>
+
+                <div class="chart-card" id="chartEA" hidden>
+                  <div class="chart-head">
+                    <h4>基态能量随井宽 <span>E1(a)</span></h4>
+                    <div class="chart-actions"><span class="tiny-txt" id="eaSlope">双对数斜率 −2</span></div>
+                  </div>
+                  <canvas id="eaCanvas" height="200" role="img" aria-label="基态能量随井宽变化的双对数图"></canvas>
+                  <p class="chart-caption" id="eaCaption"></p>
+                  <details class="chart-data"><summary>用表格看这些数据</summary><div id="eaTable"></div></details>
+                </div>
+
+                <div class="chart-card" id="chartLevels">
+                  <div class="chart-head">
+                    <h4>能级阶梯 <span>E_n / E_1 = n²</span></h4>
+                    <div class="chart-actions"><span class="tiny-txt" id="gapNote">间距比 1 : 3 : 5</span></div>
+                  </div>
+                  <canvas id="levelCanvas" height="220" role="img" aria-label="六个能级的阶梯高度图"></canvas>
+                  <p class="chart-caption" id="levelCaption"></p>
+                  <details class="chart-data"><summary>用表格看这些数据</summary><div id="levelTable"></div></details>
+                </div>
+
+                <div class="chart-card" id="chartPsi">
+                  <div class="chart-head">
+                    <h4>井内驻波 <span>ψ_n(x) 与 |ψ_n(x)|²</span></h4>
+                    <div class="chart-actions"><span class="tiny-txt" id="nodeNote">节点 0 个</span></div>
+                  </div>
+                  <canvas id="psiCanvas" height="240" role="img" aria-label="第 n 个定态的波函数与概率密度曲线"></canvas>
+                  <p class="chart-caption" id="psiCaption"></p>
+                  <details class="chart-data"><summary>用表格看这些数据</summary><div id="psiTable"></div></details>
+                </div>
+
+                <div class="chart-card" id="chartPacket" hidden>
+                  <div class="chart-head">
+                    <h4>叠加态的概率密度 <span>|Ψ(x,t)|²</span></h4>
+                    <div class="chart-actions">
+                      <button class="btn tiny ghost" id="playPacket"><svg class="i i-sm" aria-hidden="true"><use href="#ic-play"/></svg>播放</button>
+                      <button class="btn tiny ghost" id="resetPacket"><svg class="i i-sm" aria-hidden="true"><use href="#ic-reset"/></svg>归零</button>
+                    </div>
+                  </div>
+                  <canvas id="packetCanvas" height="240" role="img" aria-label="两个定态叠加后概率密度随时间的演化"></canvas>
+                  <p class="chart-caption" id="packetCaption"></p>
+                  <details class="chart-data"><summary>用表格看这些数据</summary><div id="packetTable"></div></details>
+                </div>
+
+                <div class="legend" id="chartLegend" aria-label="图例"></div>
+                <div class="readouts" id="readouts"></div>
+                <div class="boundary" id="boundary" role="note"></div>
+
+                <div class="sim-actions">
+                  <button class="btn primary" id="recordPoint">
+                    <svg class="i" aria-hidden="true"><use href="#ic-plus"/></svg>记录这一组数据
+                  </button>
+                  <span class="muted small" id="pointCount">已记录 0 组</span>
+                </div>
+
+                <div class="data-table-wrap" id="dataTableWrap" hidden>
+                  <table class="data-table" id="dataTable"><thead></thead><tbody></tbody></table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="stage-posttest" class="panel stage" hidden>
+        <div class="stage-head">
+          <div class="eyebrow">04 / POST-TEST · 后测</div>
+          <h1>同样的 5 个问题，再加一道迁移题</h1>
+          <p class="lead">别回去翻前测的答案。凭现在的判断作答，系统会把你前后两次并排放在一起，看看哪一条真正被你自己推翻了。</p>
+        </div>
+        <div id="posttestQuestions" class="question-list"></div>
+        <div class="stage-foot">
+          <p class="muted">这次也请写理由 —— 理由里有没有用到你实验时读到的数值，是判断「真的想通了」的关键。</p>
+          <button class="btn primary" id="posttestSubmit">提交后测，生成学习档案 <svg class="i" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+        </div>
+      </section>
+
+      <section id="stage-profile" class="panel stage" hidden>
+        <div class="stage-head">
+          <div class="eyebrow">05 / PROFILE · 学习档案</div>
+          <h1>这次探究留下了什么</h1>
+          <p class="lead">下面是系统根据你的前测、实验操作与后测给出的画像。<b style="color:var(--accent)">它不进成绩、不贴标签</b>，只用来帮你和老师看清下一步该补哪里。</p>
+        </div>
+        <div id="profileBody"></div>
+        <div class="stage-foot">
+          <p class="muted">导出后可交给教师作为互评 / 自评的参考底稿。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="exportProfileJson"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出档案 JSON</button>
+            <button class="btn primary" id="exportProfileCsv"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出档案 CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="evidence-bar" aria-labelledby="evidenceTitle">
+        <div class="evidence-bar-head">
+          <div>
+            <div class="eyebrow">YOUR EVIDENCE</div>
+            <h2 id="evidenceTitle">探究记录 <span id="recordCount">0</span> 条</h2>
+          </div>
+          <div class="evidence-actions">
+            <button class="btn tiny" id="exportCsv"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出 CSV</button>
+            <button class="btn tiny" id="exportJson"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出 JSON</button>
+            <button class="btn tiny ghost" id="toggleRecords" aria-expanded="false" aria-controls="recordList">
+              <svg class="i i-sm" aria-hidden="true"><use href="#ic-list"/></svg>查看轨迹
+            </button>
+            <button class="btn tiny ghost danger" id="clearRecords"><svg class="i i-sm" aria-hidden="true"><use href="#ic-trash"/></svg>清空记录</button>
+          </div>
+        </div>
+        <p class="evidence-note" id="evidenceNote">你的预测、每次参数改动、停留与求助都会被记录，只保存在本机，由你决定是否交给教师。</p>
+        <div class="record-list" id="recordList" hidden></div>
+      </section>
+
+    </div>
+  </main>
+  </div>
+</div>
+
+<div class="modal" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherTitle" aria-describedby="teacherDesc">
+  <div class="modal-box" tabindex="-1">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">TEACHER · 教师端</div>
+        <h2 id="teacherTitle">学情汇总与导出</h2>
+        <p class="muted small" id="teacherDesc">读取本机浏览器里所有学生提交的档案；也可导入学生导出的 JSON 合并统计。层级仅供教学诊断，掌握度只在内部调节引导节奏，不进档位判据。</p>
+      </div>
+      <button class="btn ghost tiny" id="closeTeacher" aria-label="关闭教师端">
+        <svg class="i i-sm" aria-hidden="true"><use href="#ic-close"/></svg>关闭
+      </button>
+    </div>
+    <div class="teacher-grid" id="teacherStats"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn tiny" id="teacherExportCsv"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出全班 CSV</button>
+      <label class="btn tiny" style="cursor:pointer;margin:0">
+        <svg class="i i-sm" aria-hidden="true"><use href="#ic-upload"/></svg>导入学生 JSON
+        <input type="file" id="teacherImport" accept=".json,application/json" hidden>
+      </label>
+      <button class="btn tiny ghost danger" id="teacherClear"><svg class="i i-sm" aria-hidden="true"><use href="#ic-trash"/></svg>清空本机档案</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl" id="teacherTable"><thead></thead><tbody></tbody></table></div>
+    <p class="tiny-txt" style="margin-top:12px">字段：学号 / 姓名 / 分层 / 掌握度 / 预测命中 / 解释质量 / 后测 / 卡点次数 / 主要错因 / 探究时长</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== 00-data.js ===== */
+/* 00-data.js — 常量、物理内核、题目、概念、任务、错因与分层判据 */
+var APP = {};
+APP.ver = "1.0.0";
+APP.storeKey = "well-lab-v1";
+
+/* ===== 物理常量 ===== */
+var H = 6.62607015e-34;      /* J·s */
+var HBAR = 1.054571817e-34;
+var C = 2.99792458e8;
+var ME = 9.1093837015e-31;   /* kg */
+var EV = 1.602176634e-19;
+var NM = 1e-9;
+
+APP.phys = {
+  /* 能级：E_n = n^2 h^2 / (8 m a^2)，返回 eV；a 单位 nm */
+  En: function (n, aNm, m) {
+    m = m || ME;
+    var a = aNm * NM;
+    return n * n * H * H / (8 * m * a * a) / EV;
+  },
+  /* de Broglie 波长：lambda = 2a/n，返回 nm */
+  lam: function (n, aNm) { return 2 * aNm / n; },
+  /* 波函数 ψ_n(x) = sqrt(2/a) sin(nπx/a)，x,a 同单位；返回 m^{-1/2} 量级 */
+  psi: function (n, x, a) { return Math.sqrt(2 / a) * Math.sin(n * Math.PI * x / a); },
+  /* 概率密度 */
+  pdf: function (n, x, a) { var v = APP.phys.psi(n, x, a); return v * v; },
+  /* 节点数（不含边界） */
+  nodes: function (n) { return n - 1; },
+  /* 能级间距比 (2n-1) */
+  gapRatio: function (n) { return 2 * n - 1; },
+  /* 经典均匀概率密度 */
+  pdfClassic: function (a) { return 1 / a; },
+  /* 叠加态概率密度（两态，相位差 phi） */
+  pdfMix: function (n1, n2, x, a, phi, w) {
+    w = (w === undefined) ? 0.7071 : w;
+    var c1 = Math.sqrt(1 - w * w), c2 = w;
+    var p1 = APP.phys.psi(n1, x, a), p2 = APP.phys.psi(n2, x, a);
+    var re = c1 * p1 + c2 * p2 * Math.cos(phi);
+    var im = c2 * p2 * Math.sin(phi);
+    return re * re + im * im;
+  },
+  /* 拍频（Hz）：ΔE/h */
+  beatHz: function (n1, n2, aNm) {
+    var dE = Math.abs(APP.phys.En(n2, aNm) - APP.phys.En(n1, aNm));
+    return dE * EV / H;
+  }
+};
+
+/* ===== 前测 / 后测题库 ===== */
+APP.pretest = [
+  { id: "p1", tag: "E5", q: "把一个电子关进无限深方势阱，它的能量最低能低到 0 吗？",
+    opts: ["能，停下来不动就对应能量 0", "不能，最低也有一个正值", "说不清，取决于井有多宽"],
+    ans: 1, why: "即使降到最低能态，动能也不会是零 —— 这是零点能，是坐标与动量不能同时确定的结果。" },
+  { id: "p2", tag: "E2", q: "把井宽从 a 改成 2a，基态能量 E1 变成原来的？",
+    opts: ["2 倍", "4 倍", "1/2", "1/4"],
+    ans: 3, why: "E1 ∝ 1/a²，井宽翻倍，能量除以 4。" },
+  { id: "p3", tag: "E3", q: "n = 3 的波函数，在井内（不含两个边界点）有几个零点？",
+    opts: ["1 个", "2 个", "3 个", "0 个"],
+    ans: 1, why: "正弦在 0 到 a 之间穿过零轴的次数是 n − 1；边界处恒为零不算节点。" },
+  { id: "p4", tag: "E1", q: "一个经典小球在井里来回弹跳，你最可能在井内哪个位置找到它？",
+    opts: ["正中间", "靠近两侧壁", "各处遇到的概率一样"],
+    ans: 2, why: "经典小球匀速往返，各处停留时间相同，概率密度均匀 1/a —— 量子基态却不是这样。" },
+  { id: "p5", tag: "E6", q: "如果把无限高的井壁改成有限高，束缚态的能量会怎么变？",
+    opts: ["完全不变", "会降低，而且波函数会有一部分漏到壁外", "会升高"],
+    ans: 1, why: "有限深势阱里波函数可以穿透壁外，等效井宽变大，能级整体下移，且束缚态数目有限。" }
+];
+
+APP.posttest = [
+  { id: "q1", tag: "E5", q: "势阱中的一个粒子，它的最低能态能量是？",
+    opts: ["恰好为 0，此时粒子静止在井底", "一个正值，与井宽有关", "一个正值，与井宽无关"],
+    ans: 1, why: "零点能不为零，且 E1 ∝ 1/a² —— 井越窄，零点能越高。" },
+  { id: "q2", tag: "E2", q: "若把井宽缩小到原来的 1/2，基态能量变为原来的？",
+    opts: ["2 倍", "4 倍", "1/4", "不变"],
+    ans: 1, why: "E ∝ 1/a²，井宽减半，能量变成 4 倍。" },
+  { id: "q3", tag: "E3", q: "n = 4 的定态，井内波函数的零点（不含边界）有几个？",
+    opts: ["4 个", "3 个", "2 个", "0 个"],
+    ans: 1, why: "零点数 = n − 1 = 3。" },
+  { id: "q4", tag: "E4", q: "关于 |ψ|² 和 ψ，下面哪句是对的？",
+    opts: ["ψ 可以直接取负值，但 |ψ|² 一定非负", "ψ 和 |ψ|² 一样，都不能为负", "|ψ|² 可以为负，表示反向的概率"],
+    ans: 0, why: "ψ 是复值/可负的函数，|ψ|² 才是概率密度，恒非负。" },
+  { id: "q5", tag: "E6", q: "为什么真实器件里常说「势阱是有限的」，这句话会带来什么后果？",
+    opts: ["没有后果，只是措辞习惯", "波函数会穿透壁，束缚态数目有限且能级略降", "会使能级升高并出现无穷多束缚态"],
+    ans: 1, why: "穿透（隧道效应的前提）与有限束缚态数，是有限深势阱区别于无限深的两条硬结论。" },
+  { id: "q6", tag: "E2", q: "【迁移】同样一口井，把电子换成质量 4 倍的粒子，基态能量变成原来的？",
+    opts: ["1/4", "不变", "4 倍", "16 倍"],
+    ans: 0, why: "E ∝ 1/m，质量变为 4 倍，能量变成 1/4 —— 这条不能靠背，要靠读公式结构。" }
+];
+
+/* ===== 概念导读 ===== */
+APP.concepts = [
+  { id: "c1", title: "① 为什么井里只能装下驻波",
+    html: [
+      "<h3>驻波条件：a = n · λ/2</h3>",
+      "<p>井壁无限高时，波函数在 x = 0 与 x = a 处必须为零。两端都固定的弦，只能形成两端是节点的驻波 —— 波长不许随便取，只允许 λ = 2a/n。</p>",
+      "<div class=\"formula\">λ_n = 2a / n &#160;&#160;(n = 1, 2, 3, …)</div>",
+      "<p>换成德布罗意关系 p = h/λ，动量也被限制住了：p_n = nh/(2a)。动量只能取分立值，能量自然也只能分立 —— <b>量子化不是额外假设，是「关起来」的后果</b>。</p>",
+      "<dl class=\"kv\">",
+      "<dt>a = 1 nm</dt><dd>n = 1 时 λ = 2 nm；n = 2 时 λ = 1 nm；n = 3 时 λ = 0.667 nm</dd>",
+      "<dt>节点</dt><dd>井内零点的个数 = n − 1（两个边界点恒为零，不计入）</dd>",
+      "</dl>"
+    ].join("\n") },
+  { id: "c2", title: "② 能级公式与 1 : 3 : 5",
+    html: [
+      "<h3>E_n = n²h² / (8ma²)</h3>",
+      "<p>把 p_n = nh/(2a) 代进 E = p²/2m，就得到这条最常用的式子。它有三个可检验的特征：</p>",
+      "<dl class=\"kv\">",
+      "<dt>E ∝ n²</dt><dd>能级不是等间距，第 n 与第 n−1 级之间的差是 (2n−1)E1 —— 间距比 1 : 3 : 5 : 7</dd>",
+      "<dt>E ∝ 1/a²</dt><dd>井越宽，能级越密、越低；井越窄，零点能越高（a = 1 nm 时 E1 = 0.376 eV）</dd>",
+      "<dt>E ∝ 1/m</dt><dd>同样一口井，质量越大能级越低（这条常被忽略，但迁移题爱考）</dd>",
+      "</dl>",
+      "<div class=\"formula\">E_1 = h²/(8ma²) = 0.376 eV &#160;(a = 1 nm)</div>",
+      "<p>注意 E1 不为零：粒子永远在动。这就是「零点能」，它与不确定关系 Δx·Δp ≳ ħ/2 是同一件事的两种说法。</p>"
+    ].join("\n") },
+  { id: "c3", title: "③ ψ 与 |ψ|² 不是一回事",
+    html: [
+      "<h3>ψ_n(x) = √(2/a) · sin(nπx/a)</h3>",
+      "<p>ψ 可以取负值，它本身没有直接的物理量对应；<b>|ψ|² 才是概率密度</b>，表示在 x 附近单位长度内找到粒子的概率。</p>",
+      "<div class=\"formula\">|ψ_n(x)|² = (2/a) · sin²(nπx/a)</div>",
+      "<p>把 n 调大你会看到：概率密度越来越接近一条水平线 1/a —— 也就是经典小球的均匀分布。这叫<b>对应原理</b>：量子数大时，量子结果回到经典结果。</p>",
+      "<p>基态 n = 1 反直觉的地方在于：<b>井正中概率最大，两壁附近几乎为零</b>，而经典小球恰恰在两壁附近待得最久。</p>"
+    ].join("\n") },
+  { id: "c4", title: "④ 拓展：叠起来就不是定态了",
+    html: [
+      "<h3>定态 vs 叠加态</h3>",
+      "<p>ψ1 与 ψ2 各自是定态：概率密度 |ψ|² 不随时间变，能量确定。但把它们加起来，Ψ = c1ψ1 + c2ψ2 就不是定态了：</p>",
+      "<div class=\"formula\">|Ψ(x,t)|² 中含 cos[(E2 − E1)t/ħ] 的交叉项</div>",
+      "<p>结果就是概率密度在井里「来回晃」，晃的频率由能级差决定：ν = (E2 − E1)/h。a = 1 nm 时 ΔE = 1.128 eV，ν ≈ 2.7×10¹⁴ Hz（周期约 3.7 fs）。</p>",
+      "<p>这就是<b>波包</b>的雏形：多个定态叠加出的局域扰动，会在井壁之间往返。实验三会让你亲眼看到它晃。</p>",
+      "<p class=\"tiny-txt muted\">课程口径提醒：13-9 节中「一维势垒、隧道效应、谐振子」按老师口径不考，本页只在「有限深 vs 无限深」的边界提示里点一句，不展开。</p>"
+    ].join("\n") }
+];
+
+/* ===== 三个实验任务 ===== */
+APP.tasks = [
+  {
+    id: "t1", eyebrow: "TASK 01 · 控制变量：只改井宽",
+    title: "井越宽，基态越低",
+    goal: "固定量子数 n = 1，只改井宽 a，读出 E1，验证 E1 与 a 的平方成反比。",
+    predict: { q: "猜想：把井宽从 1.0 nm 拉到 2.0 nm，基态能量 E1 会变成原来的？",
+      opts: ["1/2", "1/4", "2 倍", "不变"], ans: 1, tag: "E2" },
+    explain: "用你读到的两组 (a, E1) 说明 E1 与 a 的关系。至少要写出两个具体数值。",
+    hints: ["先记下 a = 1.0 nm 时的 E1，再改到 2.0 nm 读一次，两个数一除就清楚了。",
+            "如果比值是 4 而不是 2，说明关系里带的是平方，不是一次方。",
+            "想再确认一遍？把 a 改成 0.5 nm，看 E1 是不是变成 4 倍 —— 反向验证比正向更可靠。"]
+  },
+  {
+    id: "t2", eyebrow: "TASK 02 · 控制变量：只改量子数",
+    title: "量子数决定驻波的形状",
+    goal: "固定井宽 a = 1.0 nm，只改量子数 n，数井内节点、读能级间距，验证节点数 = n − 1 与间距比 1 : 3 : 5。",
+    predict: { q: "猜想：n 从 1 增到 3，井内（不含边界）的节点数会变成几个？",
+      opts: ["1 个", "2 个", "3 个", "还是 0 个"], ans: 1, tag: "E3" },
+    explain: "写出你数到的节点数与对应的 n，并说明为什么边界点不算节点。可以顺带说说间距比。",
+    hints: ["把 n 从 1 一路调到 6，每个都数一遍，别只看 3。",
+            "边界 x = 0 和 x = a 处 ψ 恒为零，那是「墙」逼出来的，不是态的指纹。",
+            "切到能级阶梯图：相邻两级的高度差，随 n 增大是变宽还是变窄？"]
+  },
+  {
+    id: "t3", eyebrow: "TASK 03 · 拓展：定态叠起来",
+    title: "叠起来，还定得住吗",
+    goal: "选两个定态叠加，观察 |Ψ|² 随时间的变化，找出拍频与能级差的关系。",
+    predict: { q: "猜想：把 ψ1 与 ψ2 叠加后，|Ψ(x,t)|² 会随时间变化吗？",
+      opts: ["不会，能量是确定的所以分布不变", "会变，因为叠加态不是定态", "只在测量时才变"], ans: 1, tag: "E8" },
+    explain: "描述你看到的晃动：它往哪边跑、快慢与什么有关？并写出你算到的拍频。",
+    hints: ["点「播放」，看亮斑是不是在井里来回移动。",
+            "先取 n1 = 1、n2 = 2，再试 n1 = 1、n2 = 3，看晃得更快还是更慢。",
+            "拍频 ν = (E2 − E1)/h，能级差越大晃得越快 —— 这是所有「拍」现象的共同结构。"]
+  }
+];
+
+/* ===== 错因编码 ===== */
+APP.errors = {
+  E1: { name: "经典图像混入", fix: "把经典小球的均匀分布当成量子概率密度；重看概念③ 基态 |ψ|² 的形状。" },
+  E2: { name: "依赖方向错", fix: "E ∝ 1/a²、E ∝ n²、E ∝ 1/m 三条方向要能分开说；用两组数值反推验算。" },
+  E3: { name: "节点数 = 量子数", fix: "井内节点是 n − 1；两个边界点恒为零不算。把 n = 1..6 逐个画出来数一遍。" },
+  E4: { name: "把 ψ 当概率", fix: "ψ 可正可负，|ψ|² 才非负；看到负值不是错误。" },
+  E5: { name: "忽略零点能", fix: "最低能态不是静止；E1 与 a² 成反比，井越窄零点能越高。" },
+  E6: { name: "无限深当有限深", fix: "有限深壁会穿透、能级下移、束缚态有限；无限深是理想化模型。" },
+  E7: { name: "单位换算", fix: "nm → m 要乘 1e-9；eV 与 J 之间乘 1.602e-19。读数前先看单位。" },
+  E8: { name: "定态与叠加态混淆", fix: "定态概率密度不随时间变；叠加态才有交叉项与拍频。" }
+};
+
+/* ===== 分层判据（内部，仅教师端可见） ===== */
+APP.levels = {
+  A: { name: "方法级", desc: "能自己设计对照、用两组以上读数反推关系，并把结论迁移到新条件（换质量 / 换井宽）。" },
+  B: { name: "了解级", desc: "能读懂曲线与公式、按提示完成任务，但解释里数值引用不全，迁移题还需提示。" },
+  C: { name: "需关注", desc: "关键结论仍靠猜或背；存在 2 条以上错因未消除，建议回到概念①②重建。" }
+};
+
+APP.weights = { predict: 0.30, explain: 0.40, post: 0.30 };
+/* ===== 10-core.js ===== */
+/* 10-core.js — 状态、存储、轨迹、判据、分层 */
+
+APP.state = {
+  student: null,
+  stage: "pretest",
+  taskIdx: 0,
+  pretest: {},
+  posttest: {},
+  tasks: {
+    t1: { pred: null, predLocked: false, predRight: null, explain: "", explainCheck: null, done: false },
+    t2: { pred: null, predLocked: false, predRight: null, explain: "", explainCheck: null, done: false },
+    t3: { pred: null, predLocked: false, predRight: null, explain: "", explainCheck: null, done: false }
+  },
+  sim: {
+    a: 1.0, n: 1, unit: "nm", finite: false, delta: 0.0,
+    n1: 1, n2: 2, w: 0.7071, playing: false, phase: 0, slow: 1e13
+  },
+  points: { t1: [], t2: [], t3: [] },
+  trail: [],
+  counts: { stall: 0, ops: 0, hint: 0 },
+  t0: null
+};
+
+/* ---------- 存储 ---------- */
+APP.keyFor = function (sid) { return APP.storeKey + ":" + sid; };
+APP.idxKey = function () { return APP.storeKey + ":index"; };
+
+APP.save = function () {
+  if (!APP.state.student) return;
+  try {
+    localStorage.setItem(APP.keyFor(APP.state.student.id), JSON.stringify(APP.state));
+    var idx = APP.index();
+    if (idx.indexOf(APP.state.student.id) < 0) { idx.push(APP.state.student.id); localStorage.setItem(APP.idxKey(), JSON.stringify(idx)); }
+  } catch (e) { /* 隐私模式或超额，静默降级 */ }
+};
+APP.index = function () {
+  try { var v = JSON.parse(localStorage.getItem(APP.idxKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+};
+APP.loadAll = function () {
+  var out = [];
+  APP.index().forEach(function (sid) {
+    try { var v = JSON.parse(localStorage.getItem(APP.keyFor(sid)) || "null"); if (v && v.student) out.push(v); } catch (e) {}
+  });
+  return out;
+};
+APP.resume = function (sid) {
+  try {
+    var v = JSON.parse(localStorage.getItem(APP.keyFor(sid)) || "null");
+    if (v && v.student) { APP.state = v; return true; }
+  } catch (e) {}
+  return false;
+};
+
+/* ---------- 轨迹 ---------- */
+APP.log = function (kind, note, extra) {
+  var s = APP.state.sim, st = APP.state;
+  st.trail.push({
+    seq: st.trail.length + 1,
+    t: new Date().toISOString(),
+    stage: st.stage,
+    task: (APP.tasks[st.taskIdx] || {}).id || "",
+    kind: kind,
+    a: +(s.a.toFixed(3)), n: s.n, unit: s.unit,
+    note: note || "",
+    extra: extra || null
+  });
+  if (st.trail.length > 900) st.trail.shift();
+  APP.save();
+};
+
+/* ---------- 单位 ---------- */
+APP.aInNm = function () { var s = APP.state.sim; return s.unit === "pm" ? s.a / 1000 : s.a; };
+APP.aDisplay = function () {
+  var s = APP.state.sim;
+  return (s.unit === "pm" ? s.a.toFixed(0) : s.a.toFixed(2)) + " " + s.unit;
+};
+APP.aMax = function () { return APP.state.sim.unit === "pm" ? 5000 : 5.0; };
+APP.aMin = function () { return APP.state.sim.unit === "pm" ? 200 : 0.2; };
+APP.aStep = function () { return APP.state.sim.unit === "pm" ? 50 : 0.05; };
+
+/* ---------- 派生量 ---------- */
+APP.derive = function () {
+  var s = APP.state.sim, a = APP.aInNm();
+  var aEff = s.finite ? a * (1 + 2 * 0.15) : a;  /* 有限深：等效井宽略增，示意模型 */
+  var n = s.n;
+  var E1 = APP.phys.En(1, aEff);
+  var En = APP.phys.En(n, aEff);
+  var EN = APP.phys.En(n + 1, aEff);
+  var E0 = APP.phys.En(n, a);
+  var lamN = APP.phys.lam(n, a);
+  var beat = APP.phys.beatHz(s.n1, s.n2, aEff);
+  var dE = Math.abs(APP.phys.En(s.n2, aEff) - APP.phys.En(s.n1, aEff));
+  /* 有限深：束缚态上限 N ≈ (a/πħ)·√(2mU0) */
+  var U0 = 2.0 * EV;
+  var Nmax = Math.floor((a * NM / (Math.PI * HBAR)) * Math.sqrt(2 * ME * U0));
+  return { a: a, aEff: aEff, E1: E1, En: En, EN: EN, E0: E0, lam: lamN, beat: beat, dE: dE, Nmax: Nmax, nodes: APP.phys.nodes(n) };
+};
+
+/* ---------- 解释质量判据（数值核算，不靠关键词数） ---------- */
+APP.numOf = function (txt) {
+  var m = String(txt || "").match(/-?\d+(\.\d+)?/g);
+  return m ? m.map(Number) : [];
+};
+
+APP.checkExplain = function (taskId) {
+  var st = APP.state, task = APP.state.tasks[taskId];
+  var txt = (task.explain || "").trim();
+  var nums = APP.numOf(txt);
+  var res = { score: 0, notes: [], ok: false, ratio: null };
+  if (txt.length < 4) { res.notes.push("解释太短，至少写一到两句，并引用数值。"); return res; }
+
+  var pts = st.points[taskId] || [];
+  var s = 0;
+  if (txt.length >= 18) s += 0.18;
+  if (nums.length >= 2) s += 0.22;
+
+  if (taskId === "t1") {
+    /* 需要：至少两个 a 值 + 对应 E，且比值接近 4（a 翻倍） */
+    var hasQuad = /平方|四次|1\/4|四分之一|反比|反比于|1\/a|a\^2|a²/.test(txt);
+    if (hasQuad) s += 0.22;
+    if (pts.length >= 2) {
+      var p1 = pts[0], p2 = pts[pts.length - 1];
+      if (p1.a && p2.a && p1.E1 && p2.E1 && Math.abs(p1.a - p2.a) > 1e-6) {
+        var ar = p2.a / p1.a, er = p1.E1 / p2.E1;
+        res.ratio = +(er / (ar * ar)).toFixed(3);
+        if (Math.abs(res.ratio - 1) < 0.05) { s += 0.24; res.notes.push("你记录的两组数据自洽：E 比值 ≈ (a 比值)² = " + (ar * ar).toFixed(2) + "。"); }
+        else res.notes.push("你记录的 (a, E1) 比值是 " + res.ratio.toFixed(2) + "× 理论值，再核一次计算。");
+      }
+    } else {
+      res.notes.push("还没有记录数据点 —— 先去右侧点「＋ 记录这一组数据」，解释才有依据。");
+    }
+  }
+
+  if (taskId === "t2") {
+    var hasNode = /节点|零点|n\s*[-−]\s*1|n-1/.test(txt);
+    if (hasNode) s += 0.25;
+    if (/1\s*[:：]\s*3|1\s*:\s*3\s*:\s*5|间距/.test(txt)) s += 0.10;
+    if (res.notes.length === 0 && pts.length === 0) res.notes.push("建议把 n = 2、3、4 各记一组，节点数才有对照。");
+  }
+
+  if (taskId === "t3") {
+    var hasBeat = /拍频|频率|能级差|ΔE|晃|移动|振荡/.test(txt);
+    if (hasBeat) s += 0.25;
+    if (/定态|叠加态/.test(txt)) s += 0.10;
+    if (res.notes.length === 0 && pts.length === 0) res.notes.push("可以把叠加的两态与算出的拍频记一组，作为证据。");
+  }
+
+  res.score = Math.min(1, s);
+  res.ok = res.score >= 0.6;
+  if (res.ok && res.notes.length === 0) res.notes.push("解释合格：有数值、有方向、有依据。");
+  return res;
+};
+
+/* ---------- 掌握度与分层（内部） ---------- */
+APP.mastery = function () {
+  var st = APP.state, w = APP.weights;
+  var predTot = 0, predHit = 0;
+  ["t1", "t2", "t3"].forEach(function (id) {
+    if (st.tasks[id].predLocked) { predTot++; if (st.tasks[id].predRight) predHit++; }
+  });
+  var pScore = predTot ? predHit / predTot : 0;
+
+  var eSum = 0, eCnt = 0;
+  ["t1", "t2", "t3"].forEach(function (id) {
+    var c = st.tasks[id].explainCheck;
+    if (st.tasks[id].done) { eCnt++; eSum += (c ? c.score : 0); }
+  });
+  var eScore = eCnt ? eSum / eCnt : 0;
+
+  var postTot = APP.posttest.length, postHit = 0;
+  APP.posttest.forEach(function (q) { if (st.posttest[q.id] && st.posttest[q.id].pick === q.ans) postHit++; });
+  var qScore = postHit / postTot;
+
+  var m = w.predict * pScore + w.explain * eScore + w.post * qScore;
+  /* 迁移题单独作为「方法级」门槛 */
+  var migrated = st.posttest.q6 ? st.posttest.q6.pick === 0 : false;
+  var level = "C";
+  if (m >= 0.75 && migrated) level = "A";
+  else if (m >= 0.40) level = "B";
+
+  return { m: +m.toFixed(3), pScore: +pScore.toFixed(2), eScore: +eScore.toFixed(2),
+    qScore: +qScore.toFixed(2), postHit: postHit, postTot: postTot, migrated: migrated, level: level };
+};
+
+APP.errorProfile = function () {
+  var st = APP.state, cnt = {};
+  APP.pretest.forEach(function (q) {
+    var a = st.pretest[q.id];
+    if (a && a.pick !== undefined && a.pick !== q.ans) cnt[q.tag] = (cnt[q.tag] || 0) + 1;
+  });
+  APP.posttest.forEach(function (q) {
+    var a = st.posttest[q.id];
+    if (a && a.pick !== undefined && a.pick !== q.ans) cnt[q.tag] = (cnt[q.tag] || 0) + 1;
+  });
+  ["t1", "t2", "t3"].forEach(function (id) {
+    var t = st.tasks[id];
+    if (t.predLocked && t.predRight === false) {
+      var tag = (APP.tasks.filter(function (x) { return x.id === id; })[0] || {}).predict.tag;
+      if (tag) cnt[tag] = (cnt[tag] || 0) + 1;
+    }
+  });
+  var arr = Object.keys(cnt).map(function (k) { return { code: k, name: (APP.errors[k] || {}).name || k, n: cnt[k] }; });
+  arr.sort(function (x, y) { return y.n - x.n; });
+  return arr;
+};
+
+APP.beforeAfter = function () {
+  var st = APP.state, out = [];
+  APP.pretest.forEach(function (q, i) {
+    var post = APP.posttest[i];
+    var a = st.pretest[q.id] || {}, b = st.posttest[post.id] || {};
+    var preOk = a.pick === q.ans, postOk = b.pick === post.ans;
+    out.push({
+      pre: q, post: post, a: a, b: b,
+      status: !preOk && postOk ? "改判" : (preOk && postOk ? "保持正确" : (preOk && !postOk ? "回退" : "仍未通"))
+    });
+  });
+  return out;
+};
+
+APP.minutes = function () {
+  var st = APP.state;
+  if (!st.t0) return 0;
+  return Math.max(1, Math.round((Date.now() - new Date(st.t0).getTime()) / 60000));
+};
+
+APP.uid = function () { return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+/* ===== 30-charts.js ===== */
+/* 30-charts.js — 四张图：E1–a、能级阶梯、ψ 与 |ψ|²、叠加态演化 */
+
+APP.chart = (function () {
+  /* 与 app.css 的 token 保持一致；线型与颜色双编码，不单靠色 */
+  var INK = "#E9F1FC", DIM = "#B0C2DA", DIM2 = "#8195B0", LINE = "#22304A";
+  var ACC = "#4FE3C1", AMBER = "#FFB454", VIOLET = "#B6A0FF", RED = "#FF8080", GREEN = "#5FE09A";
+  var BLUE = "#7FB2FF", GRID = "rgba(255,255,255,.07)";
+  var MONO = "11px 'JetBrains Mono','Cascadia Mono',Consolas,ui-monospace,monospace";
+
+  function fit(cv) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || w < 80) { void cv.offsetWidth; w = cv.clientWidth; }
+    if (!h || h < 60) { void cv.offsetHeight; h = cv.clientHeight; }
+    w = Math.max(340, w || 460); h = Math.max(140, h || 200);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    return { g: g, w: w, h: h };
+  }
+  function axes(g, P, pw, ph) {
+    g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(P.l, P.t); g.lineTo(P.l, P.t + ph); g.lineTo(P.l + pw, P.t + ph); g.stroke();
+  }
+  function gridY(g, P, pw, ys, labels) {
+    g.save(); g.strokeStyle = "rgba(255,255,255,.055)"; g.font = MONO; g.fillStyle = DIM2;
+    g.textAlign = "right"; g.textBaseline = "middle";
+    ys.forEach(function (y, i) {
+      g.beginPath(); g.moveTo(P.l, y); g.lineTo(P.l + pw, y); g.stroke();
+      if (labels && labels[i] !== undefined) g.fillText(labels[i], P.l - 7, y);
+    });
+    g.restore();
+  }
+  function caption(g, txt, x, y) {
+    g.save(); g.font = MONO; g.fillStyle = DIM; g.textAlign = "left"; g.textBaseline = "top";
+    g.fillText(txt, x, y); g.restore();
+  }
+
+  /* ---------- 1. E1 随井宽（双对数） ---------- */
+  function drawEA(cv, aNow, pts) {
+    var f = fit(cv), g = f.g, P = { l: 62, r: 16, t: 24, b: 32 };
+    var pw = f.w - P.l - P.r, ph = f.h - P.t - P.b;
+    axes(g, P, pw, ph);
+    var aMin = 0.2, aMax = 5.0;
+    var eMin = 0.004, eMax = 20;
+    function X(a) { return P.l + (Math.log10(a) - Math.log10(aMin)) / (Math.log10(aMax) - Math.log10(aMin)) * pw; }
+    function Y(e) {
+      var v = Math.max(eMin, Math.min(eMax, e));
+      return P.t + ph - (Math.log10(v) - Math.log10(eMin)) / (Math.log10(eMax) - Math.log10(eMin)) * ph;
+    }
+    gridY(g, P, pw, [Y(20), Y(2), Y(0.2), Y(0.02), Y(0.004)], ["20", "2", "0.2", "0.02", "0.004"]);
+    g.save(); g.font = MONO; g.fillStyle = DIM2; g.textAlign = "center"; g.textBaseline = "top";
+    [0.2, 0.5, 1, 2, 5].forEach(function (a) {
+      g.beginPath(); g.strokeStyle = "rgba(255,255,255,.055)"; g.moveTo(X(a), P.t); g.lineTo(X(a), P.t + ph); g.stroke();
+      g.fillText(a + "", X(a), P.t + ph + 7);
+    });
+    g.fillText("a / nm", P.l + pw - 8, P.t + ph + 20);
+    g.restore();
+    /* 理论线 E = 0.376 / a^2 */
+    g.save(); g.beginPath(); g.rect(P.l, P.t, pw, ph); g.clip();
+    g.beginPath(); g.strokeStyle = ACC; g.lineWidth = 2;
+    var started = false;
+    for (var i = 0; i <= 240; i++) {
+      var a = aMin * Math.pow(aMax / aMin, i / 240);
+      var e = APP.phys.En(1, a);
+      var px = X(a), py = Y(e);
+      if (!started) { g.moveTo(px, py); started = true; } else g.lineTo(px, py);
+    }
+    g.stroke(); g.restore();
+    /* 错误模型陪衬：若 E ∝ 1/a（斜率 −1） */
+    g.save(); g.beginPath(); g.rect(P.l, P.t, pw, ph); g.clip();
+    g.beginPath(); g.strokeStyle = AMBER; g.lineWidth = 1.4; g.setLineDash([5, 5]);
+    started = false;
+    for (var j = 0; j <= 240; j++) {
+      var a2 = aMin * Math.pow(aMax / aMin, j / 240);
+      var e2 = APP.phys.En(1, 1.0) / a2;  /* 错误假设：一次反比 */
+      var px2 = X(a2), py2 = Y(e2);
+      if (!started) { g.moveTo(px2, py2); started = true; } else g.lineTo(px2, py2);
+    }
+    g.stroke(); g.setLineDash([]); g.restore();
+    /* 已记录点 */
+    (pts || []).forEach(function (p) {
+      if (!p.a || !p.E1) return;
+      g.save(); g.fillStyle = VIOLET; g.beginPath(); g.arc(X(p.a), Y(p.E1), 3.4, 0, 6.2832); g.fill(); g.restore();
+    });
+    /* 当前点 */
+    g.save(); g.fillStyle = RED; g.beginPath(); g.arc(X(aNow), Y(APP.phys.En(1, aNow)), 5, 0, 6.2832); g.fill();
+    g.strokeStyle = "rgba(255,128,128,.55)"; g.setLineDash([3, 4]);
+    g.beginPath(); g.moveTo(P.l, Y(APP.phys.En(1, aNow))); g.lineTo(X(aNow), Y(APP.phys.En(1, aNow))); g.stroke();
+    g.restore();
+    caption(g, "E1 / eV　双对数", P.l + 2, 2);
+  }
+
+  /* ---------- 2. 能级阶梯 ---------- */
+  function drawLevels(cv, aNm, nNow, opts) {
+    var f = fit(cv), g = f.g, P = { l: 58, r: 96, t: 18, b: 22 };
+    var pw = f.w - P.l - P.r, ph = f.h - P.t - P.b;
+    var nMax = 6, eMax = APP.phys.En(nMax, aNm) * 1.08;
+    function Y(e) { return P.t + ph - (e / eMax) * ph; }
+    gridY(g, P, pw, [Y(eMax * .25), Y(eMax * .5), Y(eMax * .75)], []);
+    axes(g, P, pw, ph);
+    g.save(); g.font = MONO; g.fillStyle = DIM2; g.textAlign = "left"; g.textBaseline = "bottom";
+    g.fillText("E / eV", P.l, P.t - 6); g.restore();
+    for (var n = 1; n <= nMax; n++) {
+      var e = APP.phys.En(n, aNm), y = Y(e);
+      var on = n === nNow;
+      g.save();
+      g.strokeStyle = on ? ACC : "rgba(176,194,218,.5)";
+      g.lineWidth = on ? 2.6 : 1.3;
+      g.beginPath(); g.moveTo(P.l + 14, y); g.lineTo(P.l + pw - 10, y); g.stroke();
+      g.font = MONO; g.fillStyle = on ? INK : DIM; g.textAlign = "left"; g.textBaseline = "middle";
+      g.fillText("n=" + n, P.l + 14, y - 11);
+      g.fillStyle = on ? ACC : DIM2;
+      g.fillText(e.toFixed(3) + " eV", P.l + pw + 8, y);
+      if (on) { g.fillStyle = "rgba(79,227,193,.10)"; g.fillRect(P.l + 14, y - 6, pw - 24, 12); }
+      g.restore();
+    }
+
+  }
+
+  /* ---------- 3. ψ 与 |ψ|² ---------- */
+  function drawPsi(cv, n, aNm, nodeMarks) {
+    var f = fit(cv), g = f.g, P = { l: 56, r: 18, t: 38, b: 30 };
+    var pw = f.w - P.l - P.r, ph = f.h - P.t - P.b;
+    var midTop = P.t + ph * 0.28;
+    var midBot = P.t + ph * 0.72;
+    function X(x) { return P.l + (x / aNm) * pw; }
+    /* 井壁 */
+    g.save(); g.fillStyle = "rgba(255,180,84,.16)";
+    g.fillRect(P.l - 5, P.t, 5, ph); g.fillRect(P.l + pw, P.t, 5, ph); g.restore();
+    g.save(); g.strokeStyle = "rgba(176,194,218,.32)"; g.setLineDash([4, 5]);
+    g.beginPath(); g.moveTo(P.l, midTop); g.lineTo(P.l + pw, midTop); g.stroke();
+    g.beginPath(); g.moveTo(P.l, midBot); g.lineTo(P.l + pw, midBot); g.stroke();
+    g.restore();
+    axes(g, P, pw, ph);
+    /* 区域标签竖排在左侧留白里：顶部整条留给节点编号，避免文字互撞 */
+    g.save(); g.font = MONO; g.textBaseline = "middle"; g.textAlign = "center";
+    g.translate(14, midTop - ph * 0.06); g.rotate(-Math.PI / 2);
+    g.fillStyle = ACC; g.fillText("ψ_n(x)", 0, 0);
+    g.restore();
+    g.save(); g.font = MONO; g.textBaseline = "middle"; g.textAlign = "center";
+    g.translate(14, midBot - ph * 0.10); g.rotate(-Math.PI / 2);
+    g.fillStyle = VIOLET; g.fillText("|ψ_n|²", 0, 0);
+    g.restore();
+    /* ψ */
+    g.save(); g.beginPath(); g.rect(P.l, P.t, pw, midTop - P.t + 6); g.clip();
+    g.beginPath(); g.strokeStyle = ACC; g.lineWidth = 2;
+    for (var i = 0; i <= 400; i++) {
+      var x = aNm * i / 400;
+      var v = Math.sin(n * Math.PI * x / aNm);
+      var px = X(x), py = midTop - v * (ph * 0.22);
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke(); g.restore();
+    /* |ψ|² 与经典线 */
+    g.save(); g.beginPath(); g.rect(P.l, midBot - 12, pw, P.t + ph - midBot + 12); g.clip();
+    g.beginPath(); g.fillStyle = "rgba(182,160,255,.18)";
+    g.moveTo(P.l, P.t + ph);
+    for (var k = 0; k <= 400; k++) {
+      var x2 = aNm * k / 400;
+      var p2 = Math.pow(Math.sin(n * Math.PI * x2 / aNm), 2);
+      g.lineTo(X(x2), P.t + ph - p2 * (ph * 0.46));
+    }
+    g.lineTo(P.l + pw, P.t + ph); g.closePath(); g.fill();
+    g.beginPath(); g.strokeStyle = VIOLET; g.lineWidth = 1.8;
+    for (var m = 0; m <= 400; m++) {
+      var x3 = aNm * m / 400;
+      var p3 = Math.pow(Math.sin(n * Math.PI * x3 / aNm), 2);
+      var px3 = X(x3), py3 = P.t + ph - p3 * (ph * 0.46);
+      if (m === 0) g.moveTo(px3, py3); else g.lineTo(px3, py3);
+    }
+    g.stroke();
+    /* 经典均匀 */
+    g.beginPath(); g.strokeStyle = AMBER; g.lineWidth = 1.2; g.setLineDash([6, 5]);
+    var yc = P.t + ph - (1 / n) * (ph * 0.46);
+    g.moveTo(P.l, yc); g.lineTo(P.l + pw, yc); g.stroke(); g.setLineDash([]);
+    g.restore();
+    /* 节点：竖虚线贯穿全图，编号标在顶端（不压曲线） */
+    for (var q = 1; q < n; q++) {
+      var xn = aNm * q / n;
+      g.save();
+      g.strokeStyle = "rgba(255,128,128,.55)"; g.lineWidth = 1.2; g.setLineDash([3, 4]);
+      g.beginPath(); g.moveTo(X(xn), P.t + 2); g.lineTo(X(xn), P.t + ph); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = nodeMarks && nodeMarks.indexOf(q) >= 0 ? GREEN : RED;
+      g.beginPath(); g.arc(X(xn), midTop, 3.4, 0, 6.2832); g.fill();
+      g.font = MONO; g.fillStyle = DIM2; g.textAlign = "center"; g.textBaseline = "bottom";
+      g.fillText("#" + q, X(xn), P.t - 1);
+      g.restore();
+    }
+    /* 底部刻度 */
+    g.save(); g.font = MONO; g.fillStyle = DIM2; g.textAlign = "center"; g.textBaseline = "top";
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      g.fillText((aNm * f).toFixed(2), X(aNm * f), P.t + ph + 6);
+    });
+    g.restore();
+  }
+
+  /* ---------- 4. 叠加态演化 ---------- */
+  function drawPacket(cv, n1, n2, aNm, w, phase) {
+    var f = fit(cv), g = f.g, P = { l: 56, r: 18, t: 24, b: 30 };
+    var pw = f.w - P.l - P.r, ph = f.h - P.t - P.b;
+    function X(x) { return P.l + (x / aNm) * pw; }
+    function Y(v) { return P.t + ph - v * ph; }
+    /* 归一化：最大概率密度 */
+    var vmax = 0;
+    for (var i = 0; i <= 300; i++) {
+      var x0 = aNm * i / 300;
+      vmax = Math.max(vmax, APP.phys.pdfMix(n1, n2, x0, aNm, phase, w));
+    }
+    vmax = vmax || 1;
+    axes(g, P, pw, ph);
+    g.save(); g.fillStyle = "rgba(255,180,84,.16)";
+    g.fillRect(P.l - 5, P.t, 5, ph); g.fillRect(P.l + pw, P.t, 5, ph); g.restore();
+    /* 平均（交叉项为 0） */
+    g.save(); g.strokeStyle = "rgba(176,194,218,.55)"; g.lineWidth = 1.3; g.setLineDash([5, 5]);
+    g.beginPath();
+    var c1 = Math.sqrt(1 - w * w), c2 = w;
+    for (var j = 0; j <= 300; j++) {
+      var x1 = aNm * j / 300;
+      var p = c1 * c1 * Math.pow(APP.phys.psi(n1, x1, aNm), 2) + c2 * c2 * Math.pow(APP.phys.psi(n2, x1, aNm), 2);
+      var px = X(x1), py = Y(p / vmax);
+      if (j === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke(); g.restore();
+    /* 当前 |Ψ|² */
+    g.save(); g.beginPath();
+    g.fillStyle = "rgba(79,227,193,.20)";
+    g.moveTo(P.l, P.t + ph);
+    for (var k = 0; k <= 300; k++) {
+      var x2 = aNm * k / 300;
+      var pk = APP.phys.pdfMix(n1, n2, x2, aNm, phase, w) / vmax;
+      g.lineTo(X(x2), Y(pk));
+    }
+    g.lineTo(P.l + pw, P.t + ph); g.closePath(); g.fill();
+    g.beginPath(); g.strokeStyle = ACC; g.lineWidth = 2.2;
+    for (var m = 0; m <= 300; m++) {
+      var x3 = aNm * m / 300;
+      var pm = APP.phys.pdfMix(n1, n2, x3, aNm, phase, w) / vmax;
+      var px3 = X(x3), py3 = Y(pm);
+      if (m === 0) g.moveTo(px3, py3); else g.lineTo(px3, py3);
+    }
+    g.stroke(); g.restore();
+    /* 亮斑中心 */
+    var best = 0, bestX = 0;
+    for (var q = 0; q <= 400; q++) {
+      var xq = aNm * q / 400;
+      var pq = APP.phys.pdfMix(n1, n2, xq, aNm, phase, w);
+      if (pq > best) { best = pq; bestX = xq; }
+    }
+    g.save(); g.fillStyle = RED; g.beginPath(); g.arc(X(bestX), Y(best / vmax), 4.2, 0, 6.2832); g.fill();
+    g.strokeStyle = "rgba(255,128,128,.5)"; g.setLineDash([3, 4]);
+    g.beginPath(); g.moveTo(X(bestX), Y(best / vmax)); g.lineTo(X(bestX), P.t + ph); g.stroke();
+    g.restore();
+    caption(g, "|Ψ(x,t)|²　相位差 φ = " + (phase / Math.PI).toFixed(2) + "π", P.l + 2, 2);
+    g.save(); g.font = MONO; g.fillStyle = AMBER; g.textAlign = "right"; g.textBaseline = "top";
+    g.fillText("亮斑 x = " + bestX.toFixed(2) + " nm", P.l + pw - 4, 2);
+    g.restore();
+  }
+
+  return { drawEA: drawEA, drawLevels: drawLevels, drawPsi: drawPsi, drawPacket: drawPacket };
+})();
+/* ===== 20-views.js ===== */
+/* 20-views.js — DOM 渲染 */
+
+APP.$ = function (id) { return document.getElementById(id); };
+APP.fmtEV = function (v) { return (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(3) : v.toFixed(4)) + " eV"; };
+APP.fmtSci = function (v, d) {
+  if (!isFinite(v) || v === 0) return "0";
+  var e = Math.floor(Math.log10(Math.abs(v)));
+  if (e >= -2 && e <= 3) return v.toFixed(d === undefined ? 2 : d);
+  var m = v / Math.pow(10, e);
+  return m.toFixed(1) + "×10<sup>" + e + "</sup>";
+};
+APP.fmtHz = function (v) {
+  if (!isFinite(v) || v === 0) return "—";
+  var units = [[1e18, "EHz"], [1e15, "PHz"], [1e12, "THz"], [1e9, "GHz"], [1e6, "MHz"]];
+  for (var i = 0; i < units.length; i++) {
+    if (v >= units[i][0]) return (v / units[i][0]).toFixed(2) + " " + units[i][1];
+  }
+  return v.toFixed(0) + " Hz";
+};
+
+/* ---------- stepper ---------- */
+APP.steps = [
+  { id: "pretest", name: "前测" },
+  { id: "concepts", name: "概念" },
+  { id: "experiment", name: "实验" },
+  { id: "posttest", name: "后测" },
+  { id: "profile", name: "档案" }
+];
+
+APP.renderStepper = function () {
+  var cur = APP.steps.map(function (s) { return s.id; }).indexOf(APP.state.stage);
+  var box = APP.$("stepper"); if (!box) return;
+  box.innerHTML = APP.steps.map(function (s, i) {
+    var cls = i === cur ? "step on" : (i < cur ? "step done" : "step");
+    return "<div class=\"" + cls + "\"><span class=\"dot\"></span>" + s.name + "</div>";
+  }).join("");
+  var pct = Math.round((cur + 1) / APP.steps.length * 100);
+  APP.$("progressBar").style.width = pct + "%";
+  APP.$("progressLabel").textContent = "第 " + (cur + 1) + " / " + APP.steps.length + " 步";
+  var hints = { pretest: "先写下直觉", concepts: "三块积木", experiment: "只改一个变量", posttest: "对照你自己", profile: "看清下一步" };
+  APP.$("progressHint").textContent = hints[APP.state.stage] || "";
+  APP.renderRail();
+};
+
+/* ---------- 左侧导航（aria-current 标记当前步，键盘可达） ---------- */
+APP.stepMeta = {
+  pretest:    { icon: "ic-book",  hint: "5 道直觉题" },
+  concepts:   { icon: "ic-target", hint: "三块积木" },
+  experiment: { icon: "ic-flask", hint: "三个控制变量任务" },
+  posttest:   { icon: "ic-check", hint: "含 1 道迁移题" },
+  profile:    { icon: "ic-chart", hint: "分层与错因" }
+};
+
+APP.renderRail = function () {
+  var nav = APP.$("railNav"); if (!nav) return;
+  var cur = APP.steps.map(function (s) { return s.id; }).indexOf(APP.state.stage);
+  nav.innerHTML = APP.steps.map(function (s, i) {
+    var done = i < cur;
+    var meta = APP.stepMeta[s.id] || {};
+    return '<li><button type="button" class="rail-link' + (done ? " is-done" : "") + '"' +
+      ' data-stage="' + s.id + '"' + (i === cur ? ' aria-current="step"' : "") + '>' +
+      '<span class="n" aria-hidden="true">0' + (i + 1) + "</span>" +
+      '<span class="lb">' + s.name + "</span>" +
+      '<svg class="i i-sm tick" aria-hidden="true"><use href="#ic-check"/></svg>' +
+      '<span class="sr-only">' + (done ? "已完成，" : i === cur ? "当前步骤，" : "") + (meta.hint || "") + "</span>" +
+      "</button></li>";
+  }).join("");
+
+  nav.querySelectorAll(".rail-link").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var st = b.getAttribute("data-stage");
+      if (st === APP.state.stage) return;
+      /* 只允许跳到已解锁（当前及之前）的阶段，避免绕过前测 */
+      var idx = APP.steps.map(function (s) { return s.id; }).indexOf(st);
+      if (idx > cur) { APP.toast("先把当前这一步做完，再往后走。"); return; }
+      APP.go(st);
+    });
+  });
+
+  var pct = Math.round((cur + 1) / APP.steps.length * 100);
+  var bar = APP.$("railPct"), num = APP.$("railPctNum");
+  if (bar) bar.style.width = pct + "%";
+  if (num) num.textContent = pct + "%";
+  var recs = APP.$("railRecs");
+  if (recs) recs.textContent = APP.state.trail.length;
+  /* 证据条在内容末尾，切阶段时也要跟着更新，否则显示 0 */
+  var rc = APP.$("recordCount");
+  if (rc) rc.textContent = APP.state.trail.length;
+};
+
+/* ---------- 图表的数据表（a11y：图形之外给可读数据） ---------- */
+APP.chartTables = function () {
+  var s = APP.state.sim, d = APP.derive(), aNm = APP.aInNm();
+  function paint(id, head, rows) {
+    var box = APP.$(id); if (!box) return;
+    box.innerHTML = "<table><thead><tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
+      "</tr></thead><tbody>" + rows.map(function (r) {
+        return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table>";
+  }
+  /* E1(a)：取样三个井宽 */
+  var ea = [0.5, 1, 2, 4].map(function (a) {
+    return [a.toFixed(2) + " nm", APP.phys.En(1, a).toFixed(3) + " eV"];
+  });
+  paint("eaTable", ["井宽 a", "基态 E1"], ea);
+  /* 能级：n=1..6 */
+  var lv = [];
+  for (var n = 1; n <= 6; n++) lv.push([n, APP.phys.En(n, d.aEff).toFixed(3) + " eV"]);
+  paint("levelTable", ["量子数 n", "能量 En"], lv);
+  /* ψ：一维取样 9 点 */
+  var ps = [];
+  for (var i = 0; i <= 8; i++) {
+    var x = aNm * i / 8;
+    ps.push([x.toFixed(2) + " nm", APP.phys.psi(s.n, x, aNm).toFixed(3)]);
+  }
+  paint("psiTable", ["位置 x", "ψ_n(x)"], ps);
+  /* 叠加：相位取样 */
+  var pk = [];
+  for (var k = 0; k <= 4; k++) {
+    var ph = Math.PI * k / 4;
+    pk.push([(ph / Math.PI).toFixed(2) + "π", APP.phys.pdfMix(s.n1, s.n2, aNm / 2, aNm, ph, s.w).toFixed(3)]);
+  }
+  paint("packetTable", ["相位 φ", "井中央 |Ψ|²"], pk);
+};
+
+/* ---------- 题目 ---------- */
+APP.renderQuestions = function (boxId, list, storeName) {
+  var box = APP.$(boxId); if (!box) return;
+  var store = APP.state[storeName] || (APP.state[storeName] = {});
+  box.innerHTML = list.map(function (q, qi) {
+    var saved = store[q.id] || {};
+    var opts = q.opts.map(function (o, oi) {
+      var sel = saved.pick === oi ? " sel" : "";
+      return "<label class=\"opt-row" + sel + "\" data-q=\"" + q.id + "\" data-o=\"" + oi + "\">" +
+        "<input type=\"radio\" name=\"" + q.id + "\" value=\"" + oi + "\" " + (saved.pick === oi ? "checked" : "") + ">" +
+        "<span>" + o + "</span></label>";
+    }).join("");
+    return "<div class=\"q-card\" data-qid=\"" + q.id + "\">" +
+      "<div class=\"q-head\"><span class=\"q-no\">0" + (qi + 1) + "</span><span class=\"q-text\">" + q.q + "</span></div>" +
+      "<div class=\"q-opts\">" + opts + "</div>" +
+      "<div class=\"q-why\"><label class=\"mini-label\">为什么这么想？（必填，一句话也行）</label>" +
+      "<textarea rows=\"2\" data-why=\"" + q.id + "\" placeholder=\"例如：我觉得井越窄粒子被挤得越厉害，所以能量会更高。\">" + (saved.why || "") + "</textarea></div>" +
+      "</div>";
+  }).join("");
+
+  box.querySelectorAll(".opt-row").forEach(function (row) {
+    row.addEventListener("click", function () {
+      var qid = row.getAttribute("data-q"), oi = +row.getAttribute("data-o");
+      store[qid] = store[qid] || {};
+      store[qid].pick = oi;
+      box.querySelectorAll("[data-q=\"" + qid + "\"]").forEach(function (r) { r.classList.remove("sel"); });
+      row.classList.add("sel");
+      APP.save();
+    });
+  });
+  box.querySelectorAll("textarea[data-why]").forEach(function (ta) {
+    ta.addEventListener("input", function () {
+      var qid = ta.getAttribute("data-why");
+      store[qid] = store[qid] || {};
+      store[qid].why = ta.value;
+      APP.save();
+    });
+  });
+};
+
+/* ---------- 概念 ---------- */
+APP.renderConcepts = function () {
+  var tabs = APP.$("conceptTabs"), body = APP.$("conceptBody");
+  tabs.innerHTML = APP.concepts.map(function (c, i) {
+    return "<button class=\"ctab" + (i === 0 ? " on" : "") + "\" data-c=\"" + c.id + "\">" + c.title + "</button>";
+  }).join("");
+  function show(id) {
+    var c = APP.concepts.filter(function (x) { return x.id === id; })[0] || APP.concepts[0];
+    body.innerHTML = c.html;
+    tabs.querySelectorAll(".ctab").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-c") === c.id); });
+  }
+  tabs.querySelectorAll(".ctab").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-c")); APP.log("read-concept", b.textContent); });
+  });
+  show(APP.concepts[0].id);
+};
+
+/* ---------- 任务 tabs ---------- */
+APP.renderTaskTabs = function () {
+  var box = APP.$("taskTabs"); if (!box) return;
+  box.innerHTML = APP.tasks.map(function (t, i) {
+    var st = APP.state.tasks[t.id];
+    var tag = st.done ? "已完成" : (i === APP.state.taskIdx ? "进行中" : "未开始");
+    return "<button class=\"ttab" + (i === APP.state.taskIdx ? " on" : "") + "\" data-i=\"" + i + "\">" +
+      t.title + "<span class=\"st\">" + tag + "</span></button>";
+  }).join("");
+  box.querySelectorAll(".ttab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!APP.state.tasks[APP.tasks[APP.state.taskIdx].id].done) {
+        /* 允许切换，但提示一句 */
+      }
+      APP.state.taskIdx = +b.getAttribute("data-i");
+      APP.log("switch-task", APP.tasks[APP.state.taskIdx].title);
+      APP.renderTask();
+    });
+  });
+};
+
+/* ---------- 任务主体 ---------- */
+APP.renderTask = function () {
+  var t = APP.tasks[APP.state.taskIdx], st = APP.state.tasks[t.id];
+  APP.$("taskEyebrow").textContent = t.eyebrow;
+  APP.$("taskTitle").textContent = t.title;
+  APP.$("taskGoal").textContent = t.goal;
+  var chip = APP.$("taskChip");
+  chip.innerHTML = st.done
+    ? '<svg class="i i-sm" aria-hidden="true"><use href="#ic-check"/></svg>已完成'
+    : '<svg class="i i-sm" aria-hidden="true"><use href="#ic-play"/></svg>进行中';
+  chip.classList.toggle("done", !!st.done);
+
+  /* 预测 */
+  var pq = APP.$("predictQuestion");
+  pq.innerHTML = "<p style=\"margin:0 0 8px;font-size:13.5px\">" + t.predict.q + "</p>" +
+    t.predict.opts.map(function (o, i) {
+      var sel = st.pred === i ? " sel" : "";
+      return "<label class=\"opt-row" + sel + "\" data-p=\"" + i + "\"><input type=\"radio\" name=\"pred-" + t.id + "\" " + (st.pred === i ? "checked" : "") + (st.predLocked ? " disabled" : "") + "><span>" + o + "</span></label>";
+    }).join("");
+  pq.querySelectorAll(".opt-row").forEach(function (row) {
+    row.addEventListener("click", function () {
+      if (st.predLocked) return;
+      st.pred = +row.getAttribute("data-p");
+      pq.querySelectorAll(".opt-row").forEach(function (r) { r.classList.remove("sel"); });
+      row.classList.add("sel");
+      APP.save();
+    });
+  });
+  var lk = APP.$("predictLock");
+  lk.textContent = st.predLocked ? (st.predRight ? "已锁定 · 命中" : "已锁定 · 待验证") : "未锁定";
+  lk.classList.toggle("ok", !!st.predLocked);
+  var btn = APP.$("lockPredict");
+  btn.disabled = st.predLocked;
+  btn.innerHTML = st.predLocked
+    ? '<svg class="i" aria-hidden="true"><use href="#ic-check"/></svg>预测已锁定，可以调参了'
+    : '<svg class="i" aria-hidden="true"><use href="#ic-lock"/></svg>锁定预测，开始调参';
+
+  /* 提示 */
+  APP.$("hintContent").innerHTML = "<ul class=\"hint-list\">" + t.hints.map(function (h) { return "<li>" + h + "</li>"; }).join("") + "</ul>" +
+    "<p class=\"tiny-txt muted\" style=\"margin:8px 0 0\">看提示会计入「求助次数」，教师端可见 —— 求助本身不是错，但连续求助说明概念没搭起来。</p>";
+
+  /* 解释 */
+  APP.$("explainQuestion").innerHTML = "<p style=\"margin:0;font-size:12.5px;color:var(--dim)\">" + t.explain + "</p>";
+  APP.$("explainText").value = st.explain || "";
+  var rc = st.explainCheck;
+  APP.$("taskSubmitStatus").innerHTML = st.done && rc
+    ? "<span class=\"ok-txt\">已提交 · 解释质量 " + Math.round(rc.score * 100) + "%</span>" + (rc.notes.length ? "　<span class=\"muted tiny-txt\">" + rc.notes[0] + "</span>" : "")
+    : (rc ? "<span class=\"warn-txt\">" + rc.notes[0] + "</span>" : "");
+
+  APP.buildControls(t);
+  APP.$("chartEA").hidden = t.id !== "t1";
+  APP.$("chartPsi").hidden = t.id !== "t2";
+  APP.$("chartPacket").hidden = t.id !== "t3";
+  APP.$("chartLegend").innerHTML = APP.legendFor(t.id);
+  APP.renderPoints(t.id);
+  APP.drawAll();
+  APP.renderReadouts();
+  APP.renderBoundary();
+  APP.chartTables();
+  APP.$("recordCount").textContent = APP.state.trail.length;
+  var rr = APP.$("railRecs"); if (rr) rr.textContent = APP.state.trail.length;
+};
+
+APP.legendFor = function (id) {
+  var C = { acc: "#4FE3C1", amber: "#FFB454", violet: "#B6A0FF", blue: "#7FB2FF", red: "#FF8080", dim: "#8195B0" };
+  if (id === "t1") return (
+    '<span><i style="border-color:' + C.acc + '"></i>理论 E1 ∝ 1/a²（实线）</span>' +
+    '<span><i class="dash" style="border-color:' + C.amber + '"></i>错误模型 E1 ∝ 1/a（虚线）</span>' +
+    '<span><i class="dot" style="border-color:' + C.violet + '"></i>你记录的点</span>');
+  if (id === "t2") return (
+    '<span><i style="border-color:' + C.acc + '"></i>ψ_n(x)（实线）</span>' +
+    '<span><i style="border-color:' + C.violet + '"></i>|ψ_n|²（实线，下半区）</span>' +
+    '<span><i class="dash" style="border-color:' + C.amber + '"></i>经典均匀 1/a（虚线）</span>' +
+    '<span><i class="dot" style="border-color:' + C.red + '"></i>节点 n−1（点线竖标）</span>');
+  return (
+    '<span><i style="border-color:' + C.acc + '"></i>当前 |Ψ|²（实线）</span>' +
+    '<span><i class="dash" style="border-color:' + C.dim + '"></i>两态平均（虚线）</span>' +
+    '<span><i class="dot" style="border-color:' + C.red + '"></i>亮斑位置（点线）</span>');
+};
+
+/* ---------- 控件 ---------- */
+APP.buildControls = function (t) {
+  var box = APP.$("controls"), s = APP.state.sim, presets = APP.$("presets");
+  if (t.id !== "t3") {
+    var aUnit = s.unit === "pm" ? "pm" : "nm";
+    box.innerHTML =
+      "<div class=\"ctl\"><label>井宽 a<b id=\"labA\">" + APP.aDisplay() + "</b></label>" +
+      "<input type=\"range\" id=\"slA\" min=\"" + APP.aMin() + "\" max=\"" + APP.aMax() + "\" step=\"" + APP.aStep() + "\" value=\"" + s.a + "\"></div>" +
+      "<div class=\"preset-row\" style=\"margin-top:2px\">" +
+      "<button class=\"btn tiny ghost\" data-unit=\"nm\">nm</button>" +
+      "<button class=\"btn tiny ghost\" data-unit=\"pm\">pm</button>" +
+      "<span class=\"muted tiny-txt\" style=\"margin-left:auto;align-self:center\">切单位会跳量级，注意读数</span></div>";
+    if (t.id === "t2") {
+      box.innerHTML += "<div class=\"ctl\" style=\"margin-top:12px\"><label>量子数 n<b id=\"labN\">" + s.n + "</b></label>" +
+        "<input type=\"range\" id=\"slN\" min=\"1\" max=\"6\" step=\"1\" value=\"" + s.n + "\"></div>";
+    }
+    APP.$("slA").addEventListener("input", function (e) {
+      s.a = +e.target.value; APP.state.counts.ops++;
+      APP.log("set-a", APP.aDisplay());
+      APP.afterSimChange(t.id);
+    });
+    box.querySelectorAll("[data-unit]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var u = b.getAttribute("data-unit");
+        if (u === s.unit) return;
+        var nmVal = APP.aInNm();
+        s.unit = u;
+        s.a = u === "pm" ? Math.round(nmVal * 1000) : +nmVal.toFixed(2);
+        APP.state.counts.ops++;
+        APP.log("switch-unit", "改为 " + u);
+        APP.buildControls(t); APP.afterSimChange(t.id);
+        APP.toast("单位已切到 " + u + " —— 读数跳了一个量级，这是考点。");
+      });
+    });
+    if (t.id === "t2") {
+      APP.$("slN").addEventListener("input", function (e) {
+        s.n = +e.target.value; APP.state.counts.ops++;
+        APP.log("set-n", "n=" + s.n);
+        APP.afterSimChange(t.id);
+      });
+    }
+    presets.innerHTML = t.id === "t1"
+      ? "<button class=\"btn tiny ghost\" data-a=\"0.5\">a=0.5</button><button class=\"btn tiny ghost\" data-a=\"1\">a=1.0</button><button class=\"btn tiny ghost\" data-a=\"2\">a=2.0</button><button class=\"btn tiny ghost\" data-a=\"4\">a=4.0</button>"
+      : "<button class=\"btn tiny ghost\" data-n=\"1\">n=1</button><button class=\"btn tiny ghost\" data-n=\"2\">n=2</button><button class=\"btn tiny ghost\" data-n=\"3\">n=3</button><button class=\"btn tiny ghost\" data-n=\"6\">n=6</button>";
+    presets.querySelectorAll("[data-a]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        s.a = +b.getAttribute("data-a"); APP.$("slA").value = s.a;
+        APP.state.counts.ops++; APP.log("preset-a", "a=" + APP.aDisplay()); APP.afterSimChange(t.id);
+      });
+    });
+    presets.querySelectorAll("[data-n]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        s.n = +b.getAttribute("data-n");
+        var el = APP.$("slN"); if (el) el.value = s.n;
+        APP.state.counts.ops++; APP.log("preset-n", "n=" + s.n); APP.afterSimChange(t.id);
+      });
+    });
+  } else {
+    box.innerHTML =
+      "<div class=\"ctl\"><label>态 1：n₁<b id=\"labN1\">" + s.n1 + "</b></label><input type=\"range\" id=\"slN1\" min=\"1\" max=\"6\" step=\"1\" value=\"" + s.n1 + "\"></div>" +
+      "<div class=\"ctl\"><label>态 2：n₂<b id=\"labN2\">" + s.n2 + "</b></label><input type=\"range\" id=\"slN2\" min=\"1\" max=\"6\" step=\"1\" value=\"" + s.n2 + "\"></div>" +
+      "<div class=\"ctl\"><label>叠加权重 |c₂|²<b id=\"labW\">" + (s.w * s.w).toFixed(2) + "</b></label><input type=\"range\" id=\"slW\" min=\"0.2\" max=\"0.95\" step=\"0.01\" value=\"" + s.w + "\"></div>";
+    APP.$("slN1").addEventListener("input", function (e) { s.n1 = +e.target.value; APP.state.counts.ops++; APP.log("set-n1", "n1=" + s.n1); APP.afterSimChange("t3"); });
+    APP.$("slN2").addEventListener("input", function (e) { s.n2 = +e.target.value; APP.state.counts.ops++; APP.log("set-n2", "n2=" + s.n2); APP.afterSimChange("t3"); });
+    APP.$("slW").addEventListener("input", function (e) { s.w = +e.target.value; APP.state.counts.ops++; APP.syncLabels(); APP.afterSimChange("t3"); });
+    presets.innerHTML = "<button class=\"btn tiny ghost\" data-p=\"0\">1+2</button><button class=\"btn tiny ghost\" data-p=\"1\">1+3</button><button class=\"btn tiny ghost\" data-p=\"2\">2+3</button>";
+    var pairs = [[1, 2], [1, 3], [2, 3]];
+    presets.querySelectorAll("[data-p]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = pairs[+b.getAttribute("data-p")];
+        s.n1 = p[0]; s.n2 = p[1];
+        APP.buildControls(t); APP.afterSimChange("t3");
+        APP.log("preset-pair", p.join("+"));
+      });
+    });
+  }
+};
+
+/* ---------- 读数 ---------- */
+APP.renderReadouts = function () {
+  var t = APP.tasks[APP.state.taskIdx], s = APP.state.sim, d = APP.derive();
+  var rows = [];
+  function row(k, v) { rows.push("<div class=\"ro\"><span class=\"k\">" + k + "</span><span class=\"v\">" + v + "</span></div>"); }
+  if (t.id === "t1") {
+    row("井宽 a", `<b>${APP.aDisplay()}</b>`);
+    row("基态 E1", `<b>${APP.fmtEV(d.E1)}</b>`);
+    row("第二级 E2", APP.fmtEV(APP.phys.En(2, d.aEff)));
+    row("E1 · a²", APP.fmtEV(d.E1 * d.a * d.a) + " <span class=\"muted tiny-txt\">（该乘积应为常数）</span>");
+    row("de Broglie λ1 = 2a", (d.a * 2).toFixed(2) + " nm");
+    row("能级间距 E2−E1", APP.fmtEV(APP.phys.En(2, d.aEff) - d.E1));
+  } else if (t.id === "t2") {
+    row("量子数 n", `<b>${s.n}</b>`);
+    row("第 n 级能量 En", `<b>${APP.fmtEV(d.En)}</b>`);
+    row("井内节点数", `<b>${d.nodes}</b> 个 <span class=\"muted tiny-txt\">（= n − 1）</span>`);
+    row("驻波波长 λn = 2a/n", d.lam.toFixed(3) + " nm");
+    row("En − E(n−1)", s.n > 1 ? APP.fmtEV(APP.phys.En(s.n, d.aEff) - APP.phys.En(s.n - 1, d.aEff)) : "—");
+    row("间距比 (2n−1)", APP.phys.gapRatio(s.n) + " × E1");
+  } else {
+    row("叠加态", `<b>n₁=${s.n1}，n₂=${s.n2}</b>`);
+    row("能级差 ΔE", `<b>${APP.fmtEV(d.dE)}</b>`);
+    row("拍频 ν = ΔE/h", APP.fmtHz(d.beat));
+    row("振荡周期 τ = 1/ν", (1 / d.beat * 1e15).toFixed(2) + " fs");
+    row("当前相位 φ", (s.phase / Math.PI).toFixed(2) + "π");
+    row("动画放慢倍数", APP.fmtSci(s.slow, 0) + " 倍");
+  }
+  APP.$("readouts").innerHTML = rows.join("");
+  APP.$("nodeNote").textContent = "节点 " + d.nodes + " 个";
+  APP.$("gapNote").textContent = "间距比 1 : 3 : 5";
+};
+
+/* ---------- 边界提示 ---------- */
+APP.renderBoundary = function () {
+  var t = APP.tasks[APP.state.taskIdx], s = APP.state.sim, d = APP.derive();
+  var msg = [];
+  if (t.id === "t1") {
+    if (d.a < 0.35) msg.push("a < 0.35 nm：零点能已上到 " + APP.fmtEV(d.E1) + "，进入 keV 附近的深部能区 —— 模型仍算得出数，但真实材料在这么大能量密度下已经不是「理想势阱」了。");
+    if (d.a > 3.5) msg.push("a > 3.5 nm：能级已经挤得很密（E2−E1 只有 " + APP.fmtEV(APP.phys.En(2, d.aEff) - d.E1) + "），再宽就接近连续谱 —— 这是对应原理的入口。");
+    if (s.finite) msg.push("有限深壁已开启（示意）：等效井宽 +30%，能级整体下移；a = 1 nm、U₀ = 2 eV 时最多只装得下 " + d.Nmax + " 个束缚态。无限深模型在这里失效。");
+  }
+  if (t.id === "t2") {
+    if (s.n >= 5) msg.push("n 越大，相邻能级的绝对间距越大（(2n−1)E1），但相对间距越来越小 —— 概率密度也越来越平，接近经典均匀分布。");
+    if (s.n === 1) msg.push("基态没有任何节点：整条正弦只有一个峰。对比经典小球——它恰恰在两壁附近待得最久，这是最反直觉的一处差异。");
+  }
+  if (t.id === "t3") {
+    msg.push("真实相位演化周期约 " + (1 / d.beat * 1e15).toFixed(1) + " fs（10⁻¹⁵ s 量级），动画已放慢 " + APP.fmtSci(s.slow, 0) + " 倍 —— 你看到的晃动是真实过程的极度慢放，不是「粒子在慢慢走」。");
+    if (s.n1 === s.n2) msg.push("两态相同就没有交叉项，|Ψ|² 不随时间变 —— 这正好是「定态」的定义。换一个不同的 n 试试。");
+  }
+  APP.$("boundary").innerHTML = msg.length
+    ? '<svg class="i i-sm" aria-hidden="true"><use href="#ic-alert"/></svg><div>' + msg.join("<br>") + "</div>"
+    : "";
+};
+
+/* ---------- 数据点 ---------- */
+APP.renderPoints = function (taskId) {
+  var pts = APP.state.points[taskId] || [];
+  var wrap = APP.$("dataTableWrap"), tbl = APP.$("dataTable");
+  APP.$("pointCount").textContent = "已记录 " + pts.length + " 组";
+  if (!pts.length) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  var cols = taskId === "t3"
+    ? ["#", "n₁", "n₂", "ΔE (eV)", "拍频", "φ/π"]
+    : ["#", "a (" + APP.state.sim.unit + ")", "n", "En (eV)", "E1 (eV)", "节点"];
+  tbl.querySelector("thead").innerHTML = "<tr>" + cols.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>";
+  tbl.querySelector("tbody").innerHTML = pts.map(function (p, i) {
+    var cells = taskId === "t3"
+      ? [i + 1, p.n1, p.n2, p.dE.toFixed(3), p.beat, (p.phase / Math.PI).toFixed(2)]
+      : [i + 1, p.aDisp, p.n, p.En.toFixed(3), p.E1.toFixed(3), p.nodes];
+    return "<tr>" + cells.map(function (c, ci) { return "<td" + (ci === 0 ? " class=\"d\"" : "") + ">" + c + "</td>"; }).join("") + "</tr>";
+  }).join("");
+};
+
+/* ---------- 轨迹表 ---------- */
+APP.renderTrail = function () {
+  var box = APP.$("recordList"); if (!box) return;
+  var rows = APP.state.trail.slice(-60).reverse();
+  box.innerHTML = "<table class=\"data-table\"><thead><tr><th>#</th><th>时刻</th><th>阶段</th><th>动作</th><th>内容</th></tr></thead><tbody>" +
+    rows.map(function (r) {
+      return "<tr><td class=\"d\">" + r.seq + "</td><td class=\"d\">" + r.t.slice(11, 19) + "</td><td>" + r.stage + "</td><td>" + r.kind + "</td><td class=\"d\">" + (r.note || "") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  APP.$("recordCount").textContent = APP.state.trail.length;
+};
+
+/* ===== 40-app.js ===== */
+/* 40-app.js — 事件、导出、教师端、主控 */
+
+APP.toast = function (msg) {
+  var t = APP.$("toast"); if (!t) return;
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(APP._tmsg);
+  APP._tmsg = setTimeout(function () { t.classList.remove("on"); }, 2600);
+};
+
+/* 屏幕阅读器播报（视觉提示之外的等价信息） */
+APP.announce = function (msg) {
+  var el = APP.$("live"); if (!el) return;
+  el.textContent = "";
+  setTimeout(function () { el.textContent = msg; }, 30);
+};
+
+/* 字段级错误：写到字段下方，并用 aria-invalid + aria-describedby 关联 */
+APP.setFieldError = function (inputId, errId, message) {
+  var input = APP.$(inputId), err = APP.$(errId);
+  if (err) err.innerHTML = message ? '<svg class="i" aria-hidden="true"><use href="#ic-alert"/></svg>' + message : "";
+  if (input) {
+    if (message) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+};
+
+var lastAct = Date.now(), stallMarked = {};
+
+APP.go = function (stage) {
+  APP.state.stage = stage;
+  ["pretest", "concepts", "experiment", "posttest", "profile"].forEach(function (s) {
+    var el = APP.$("stage-" + s); if (el) el.hidden = (s !== stage);
+  });
+  APP.renderStepper();
+  if (stage === "pretest") { APP.renderQuestions("pretestQuestions", APP.pretest, "pretest"); }
+  if (stage === "experiment") { APP.renderTaskTabs(); APP.renderTask(); }
+  if (stage === "posttest") { APP.renderQuestions("posttestQuestions", APP.posttest, "posttest"); }
+  if (stage === "profile") { APP.renderProfile(); }
+  if (stage === "concepts") { APP.renderConcepts(); }
+  APP.log("enter-stage", stage);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+APP.drawAll = function () {
+  var t = APP.tasks[APP.state.taskIdx], s = APP.state.sim, d = APP.derive();
+  if (t.id === "t1") {
+    APP.chart.drawEA(APP.$("eaCanvas"), d.a, APP.state.points.t1);
+    APP.chart.drawLevels(APP.$("levelCanvas"), d.aEff, 1);
+    APP.$("eaCaption").textContent = "当前 a = " + d.a.toFixed(2) + " nm → E1 = " + d.E1.toFixed(4) + " eV；E1·a² = " + (d.E1 * d.a * d.a).toFixed(3) + " eV·nm²";
+    APP.$("levelCaption").textContent = "同一口井的 6 个能级，n 越大越高、间距越宽";
+  } else if (t.id === "t2") {
+    APP.chart.drawLevels(APP.$("levelCanvas"), d.aEff, s.n);
+    APP.chart.drawPsi(APP.$("psiCanvas"), s.n, APP.aInNm());
+    APP.$("levelCaption").textContent = "当前高亮 n = " + s.n + "，En = " + d.En.toFixed(3) + " eV";
+    APP.$("psiCaption").textContent = "a = " + APP.aInNm().toFixed(2) + " nm，n = " + s.n + "：井内节点 " + (s.n - 1) + " 个，最大概率密度 " + (2 / (APP.aInNm() * 1e-9)).toExponential(2) + " m⁻¹";
+  } else {
+    APP.chart.drawLevels(APP.$("levelCanvas"), d.aEff, Math.min(6, Math.max(s.n1, s.n2)));
+    APP.chart.drawPacket(APP.$("packetCanvas"), s.n1, s.n2, APP.aInNm(), s.w, s.phase);
+    APP.$("levelCaption").textContent = "叠加用到的两个能级：n=" + s.n1 + " 与 n=" + s.n2;
+    APP.$("packetCaption").textContent = "ΔE = " + d.dE.toFixed(4) + " eV → ν = " + APP.fmtHz(d.beat) + "，周期 " + (1 / d.beat * 1e15).toFixed(2) + " fs";
+  }
+  /* 图形之外给可读版本：canvas 的 aria-label 随参数更新 */
+  var lblA = "基态能量随井宽变化的双对数图，当前 a = " + d.a.toFixed(2) + " nm，E1 = " + d.E1.toFixed(4) + " eV";
+  var lblL = "六个能级的阶梯高度图，从 E1 = " + APP.phys.En(1, d.aEff).toFixed(3) + " eV 到 E6 = " + APP.phys.En(6, d.aEff).toFixed(3) + " eV";
+  var lblP = "n = " + s.n + " 的波函数与概率密度曲线，井内节点 " + (s.n - 1) + " 个";
+  var lblK = "n1 = " + s.n1 + " 与 n2 = " + s.n2 + " 叠加后的概率密度，拍频 " + APP.fmtHz(d.beat);
+  var map = { eaCanvas: lblA, levelCanvas: lblL, psiCanvas: lblP, packetCanvas: lblK };
+  Object.keys(map).forEach(function (id) {
+    var el = APP.$(id); if (el) el.setAttribute("aria-label", map[id]);
+  });
+  if (APP.chartTables) APP.chartTables();
+};
+
+APP.syncLabels = function () {
+  var s = APP.state.sim;
+  function set(id, v) { var e = APP.$(id); if (e) e.textContent = v; }
+  set("labA", APP.aDisplay());
+  set("labN", s.n);
+  set("labN1", s.n1);
+  set("labN2", s.n2);
+  set("labW", (s.w * s.w).toFixed(2));
+};
+
+APP.afterSimChange = function (taskId) {
+  lastAct = Date.now();
+  stallMarked[taskId] = false;
+  APP.syncLabels();
+  APP.drawAll();
+  APP.renderReadouts();
+  APP.renderBoundary();
+  APP.save();
+};
+
+/* ---------- 记录数据点 ---------- */
+APP.recordPoint = function () {
+  var t = APP.tasks[APP.state.taskIdx], s = APP.state.sim, d = APP.derive();
+  var arr = APP.state.points[t.id] || (APP.state.points[t.id] = []);
+  if (t.id === "t3") {
+    arr.push({ n1: s.n1, n2: s.n2, dE: d.dE, beat: APP.fmtHz(d.beat), phase: s.phase });
+  } else {
+    arr.push({ a: d.a, aDisp: APP.aDisplay(), n: s.n, En: d.En, E1: d.E1, nodes: d.nodes });
+  }
+  if (arr.length > 40) arr.shift();
+  APP.log("record-point", t.id + " 第 " + arr.length + " 组");
+  APP.renderPoints(t.id);
+  APP.drawAll();
+  APP.toast("已记录第 " + arr.length + " 组数据" + (arr.length === 1 ? " —— 再记一组才有对照" : ""));
+};
+
+/* ---------- 提交任务 ---------- */
+APP.submitTask = function () {
+  var t = APP.tasks[APP.state.taskIdx], st = APP.state.tasks[t.id];
+  st.explain = APP.$("explainText").value;
+  var rc = APP.checkExplain(t.id);
+  st.explainCheck = rc;
+  APP.log("submit-task", t.id + " 质量 " + Math.round(rc.score * 100) + "%");
+  var box = APP.$("taskSubmitStatus");
+  if (rc.ok) {
+    st.done = true;
+    box.innerHTML = "<span class=\"ok-txt\">✓ 通过 · 解释质量 " + Math.round(rc.score * 100) + "%</span>" +
+      (rc.notes.length ? "<br><span class=\"muted tiny-txt\">" + rc.notes.join("<br>") + "</span>" : "");
+    APP.renderTaskTabs();
+    var chip = APP.$("taskChip"); chip.textContent = "已完成"; chip.classList.add("done");
+    APP.save();
+    var allDone = APP.tasks.every(function (x) { return APP.state.tasks[x.id].done; });
+    if (allDone) {
+      APP.toast("三个任务都过了 —— 进入后测，看看理解真的变了吗。");
+      setTimeout(function () { APP.go("posttest"); }, 900);
+    } else {
+      APP.toast("这一关过了，去下一个任务。");
+    }
+  } else {
+    box.innerHTML = "<span class=\"warn-txt\">还差一点（质量 " + Math.round(rc.score * 100) + "%）</span>" +
+      (rc.notes.length ? "<br><span class=\"muted tiny-txt\">" + rc.notes.join("<br>") + "</span>" : "") +
+      "<br><span class=\"muted tiny-txt\">提示：至少引用两组具体读数和一条方向判断（反比 / 平方 / n−1 这类）。</span>";
+  }
+  APP.renderTaskTabs();
+};
+
+/* ---------- 档案 ---------- */
+APP.renderProfile = function () {
+  var m = APP.mastery(), errs = APP.errorProfile(), ba = APP.beforeAfter(), st = APP.state;
+  var lv = APP.levels[m.level];
+  var errHtml = errs.length
+    ? errs.map(function (e) {
+        var info = APP.errors[e.code] || {};
+        return "<div class=\"err-card\"><div style=\"display:flex;align-items:center;gap:8px;flex-wrap:wrap\">" +
+          "<span class=\"code\">" + e.code + "</span>" +
+          "<span class=\"name\">" + (info.name || e.name) + "</span>" +
+          "<span class=\"tiny-txt\" style=\"margin-left:auto\">出现 " + e.n + " 次</span></div>" +
+          "<p class=\"fix\">" + (info.fix || "") + "</p></div>";
+      }).join("")
+    : "<p class=\"muted\">没有检测到明显错因。可以去做迁移题或帮同学看数据。</p>";
+
+  var advice = "";
+  if (m.level === "A") advice = "下一步别停在「会算」：换质量、开有限深壁、把 n 提到 6 看对应原理，或者自己设计一个「怎么用势阱模型解释量子点发光颜色」的小课题。";
+  else if (m.level === "B") {
+    if (m.eScore < 0.5) advice = "你最缺的是「用数据说话」：解释里至少写两个具体读数和一个方向判断，别只写结论。";
+    else if (m.qScore < 0.75) advice = "后测还漏了几条，重点回到概念②把 E ∝ 1/a²、1/n²、1/m 三条方向分开记。";
+    else advice = "基本盘稳了，下一步把迁移题（换质量）自己想通，就能上方法级。";
+  } else advice = "先别急着刷题：回到概念①②，把「为什么只能是驻波」「E1 为什么不为零」两句话自己讲一遍，再回来做任务一。";
+
+  /* 状态四态：不只靠颜色，同时给字形不同的标签文字 */
+  var stCls = { "保持正确": "st-keep", "改判": "st-flip", "回退": "st-back", "仍未通": "st-miss" };
+  var baHtml = "<table class=\"ba-table\"><thead><tr><th style=\"width:28px\">#</th><th>前测</th><th>后测</th><th style=\"width:96px\">状态</th><th>你的后测理由</th></tr></thead><tbody>" +
+    ba.map(function (x, i) {
+      var cls = stCls[x.status] || "st-miss";
+      return "<tr><td class=\"mono\" style=\"color:var(--text-3)\">" + (i + 1) + "</td><td>" + (x.a.pick !== undefined ? x.pre.opts[x.a.pick] : "—") + "</td><td>" +
+        (x.b.pick !== undefined ? x.post.opts[x.b.pick] : "—") + "</td><td><span class=\"st-tag " + cls + "\">" + x.status + "</span></td><td class=\"mono\" style=\"color:var(--text-3)\">" + (x.b.why || "").slice(0, 40) + "</td></tr>";
+    }).join("") + "</tbody></table>";
+
+  APP.$("profileBody").innerHTML =
+    "<div class=\"level-card\"><div class=\"level-badge lv-" + m.level + "\">" + m.level + "</div><div>" +
+    "<div class=\"eyebrow\">诊断结果（不进成绩）</div>" +
+    "<h3 style=\"margin:6px 0 4px;font-size:17px\">" + lv.name + "</h3>" +
+    "<p class=\"muted\" style=\"margin:0;font-size:13px\">" + lv.desc + "</p></div></div>" +
+    "<div class=\"stat-grid\">" +
+    "<div class=\"stat\"><div class=\"k\">预测命中</div><div class=\"v " + (m.pScore >= 0.8 ? "ok" : m.pScore >= 0.5 ? "" : "warn") + "\">" + Math.round(m.pScore * 100) + "<small>%</small></div></div>" +
+    "<div class=\"stat\"><div class=\"k\">解释质量</div><div class=\"v " + (m.eScore >= 0.7 ? "ok" : m.eScore >= 0.5 ? "" : "warn") + "\">" + Math.round(m.eScore * 100) + "<small>%</small></div></div>" +
+    "<div class=\"stat\"><div class=\"k\">后测</div><div class=\"v " + (m.postHit / m.postTot >= 0.8 ? "ok" : m.postHit / m.postTot >= 0.5 ? "" : "warn") + "\">" + m.postHit + "<small>/" + m.postTot + "</small></div></div>" +
+    "<div class=\"stat\"><div class=\"k\">探究时长</div><div class=\"v\">" + APP.minutes() + "<small> 分钟</small></div></div>" +
+    "<div class=\"stat\"><div class=\"k\">操作 / 卡点</div><div class=\"v\">" + st.counts.ops + "<small> / " + st.counts.stall + "</small></div></div>" +
+    "<div class=\"stat\"><div class=\"k\">迁移题（A 级门槛）</div><div class=\"v " + (m.migrated ? "ok" : "warn") + "\">" + (m.migrated ? "通过" : "未通过") + "</div></div>" +
+    "</div>" +
+    "<div class=\"bar-row\"><span>掌握度（内部调节）</span><div class=\"bar\"><i style=\"width:" + Math.round(m.m * 100) + "%\"></i></div><span>" + Math.round(m.m * 100) + "%</span></div>" +
+    "<div class=\"rule\"></div>" +
+    "<h3 style=\"font-size:15px;margin:0 0 6px\">下一步怎么走</h3>" +
+    "<p class=\"muted\" style=\"margin:0 0 14px\">" + advice + "</p>" +
+    "<h3 style=\"font-size:15px;margin:0 0 6px\">你的错因档案</h3>" + errHtml +
+    "<div class=\"rule\"></div>" +
+    "<h3 style=\"font-size:15px;margin:0 0 4px\">前后对照：哪一条被你自己推翻了</h3>" +
+    "<p class=\"muted tiny-txt\" style=\"margin:0 0 4px\">「改判」= 前测错、后测对；「保持正确」= 两次都对；「回退」= 反而错了（值得警惕）。</p>" + baHtml;
+};
+
+/* ---------- 导出 ---------- */
+APP.esc = function (v) {
+  var s = String(v === undefined || v === null ? "" : v);
+  return /[",\n]/.test(s) ? "\"" + s.replace(/"/g, "\"\"") + "\"" : s;
+};
+APP.download = function (name, text, mime) {
+  var blob = new Blob(["\ufeff" + text], { type: (mime || "text/csv") + ";charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+};
+
+APP.trailCsv = function () {
+  var head = ["seq", "timestamp", "stage", "task", "action", "a_nm", "n", "unit", "note"];
+  var rows = APP.state.trail.map(function (r) {
+    return [r.seq, r.t, r.stage, r.task, r.kind, r.a, r.n, r.unit, APP.esc(r.note)];
+  });
+  return [head.join(",")].concat(rows.map(function (x) { return x.join(","); })).join("\n");
+};
+
+APP.profileRow = function (st) {
+  var save = APP.state; APP.state = st;
+  var m = APP.mastery(), e = APP.errorProfile();
+  APP.state = save;
+  return [
+    st.student.id, st.student.name, st.student.group,
+    (APP.levels[m.level] || {}).name + "(" + m.level + ")",
+    m.m.toFixed(2), m.pScore.toFixed(2), m.eScore.toFixed(2),
+    m.postHit + "/" + m.postTot, m.migrated ? "1" : "0",
+    st.counts.stall, st.counts.ops, (st.trail.length),
+    e.map(function (x) { return x.code; }).join("|"),
+    APP.minutes.call(null)
+  ];
+};
+
+APP.exportProfileCsv = function () {
+  var need = APP.tasks.every(function (t) { return APP.state.tasks[t.id].done; });
+  if (!need) { APP.toast("还有任务没提交，先做完再导出档案。"); return; }
+  var head = ["学号", "姓名", "班级/组", "分层", "掌握度", "预测命中", "解释质量", "后测", "迁移题", "卡点", "操作数", "轨迹条数", "主要错因", "时长(分钟)"];
+  var row = APP.profileRow(APP.state);
+  APP.download("势阱_学习档案_" + APP.state.student.name + ".csv", [head.join(","), row.join(",")].join("\n"));
+  APP.toast("档案 CSV 已导出，交给老师即可。");
+};
+
+APP.exportProfileJson = function () {
+  var pack = { app: "well-lab", ver: APP.ver, exportedAt: new Date().toISOString(), profile: APP.state };
+  APP.download("势阱_学习档案_" + APP.state.student.name + ".json", JSON.stringify(pack, null, 2), "application/json");
+  APP.toast("档案 JSON 已导出。");
+};
+
+/* ---------- 教师端 ---------- */
+APP.imported = [];
+APP.allArchives = function () {
+  var map = {};
+  APP.loadAll().concat(APP.imported).forEach(function (s) { if (s && s.student) map[s.student.id] = s; });
+  return Object.keys(map).map(function (k) { return map[k]; });
+};
+
+APP.renderTeacher = function () {
+  var all = APP.allArchives();
+  var lvCount = { A: 0, B: 0, C: 0 }, errAgg = {}, total = all.length;
+  var rows = all.map(function (st) {
+    var save = APP.state; APP.state = st;
+    var m = APP.mastery(), e = APP.errorProfile(), mins = APP.minutes();
+    APP.state = save;
+    lvCount[m.level]++;
+    e.forEach(function (x) { errAgg[x.code] = (errAgg[x.code] || 0) + 1; });
+    return { st: st, m: m, e: e, mins: mins };
+  });
+  var errTop = Object.keys(errAgg).map(function (k) { return { code: k, n: errAgg[k], name: (APP.errors[k] || {}).name || k }; })
+    .sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
+
+  APP.$("teacherStats").innerHTML =
+    "<div class=\"tcard\"><div class=\"k\">样本数</div><div class=\"v\">" + total + "</div></div>" +
+    "<div class=\"tcard\"><div class=\"k\">分层分布</div><div class=\"v\" style=\"font-size:13px\">A " + lvCount.A + "　B " + lvCount.B + "　C " + lvCount.C + "</div></div>" +
+    "<div class=\"tcard\"><div class=\"k\">集中错因（前 5 类）</div><div class=\"v\" style=\"font-size:12.5px\">" + (errTop.length ? errTop.length + " 类" : "无") + "</div><ul>" +
+    errTop.map(function (x) { return "<li>" + x.code + " " + x.name + "　×" + x.n + "</li>"; }).join("") + "</ul></div>" +
+    "<div class=\"tcard\"><div class=\"k\">平均时长</div><div class=\"v\">" + (total ? Math.round(rows.reduce(function (a, b) { return a + b.mins; }, 0) / total) : 0) + "<small> 分钟</small></div></div>";
+
+  var head = ["学号", "姓名", "组", "分层", "掌握度", "预测", "解释", "后测", "迁移", "卡点", "错因", "时长"];
+  APP.$("teacherTable").querySelector("thead").innerHTML = "<tr>" + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>";
+  APP.$("teacherTable").querySelector("tbody").innerHTML = rows.map(function (r) {
+    return "<tr><td>" + r.st.student.id + "</td><td>" + r.st.student.name + "</td><td class=\"d\">" + (r.st.student.group || "") + "</td>" +
+      "<td><span class=\"badge " + r.m.level + "\">" + r.m.level + " " + (APP.levels[r.m.level] || {}).name + "</span></td>" +
+      "<td>" + r.m.m.toFixed(2) + "</td><td>" + Math.round(r.m.pScore * 100) + "%</td><td>" + Math.round(r.m.eScore * 100) + "%</td>" +
+      "<td>" + r.m.postHit + "/" + r.m.postTot + "</td><td>" + (r.m.migrated ? "✓" : "—") + "</td><td>" + r.st.counts.stall + "</td>" +
+      "<td class=\"d\">" + r.e.map(function (x) { return x.code; }).join(" ") + "</td><td>" + r.mins + "′</td></tr>";
+  }).join("");
+  APP.$("teacherTable").querySelector("tbody").dataset.rows = JSON.stringify(rows.map(function (r) { return APP.profileRow(r.st); }));
+};
+
+APP.teacherExportCsv = function () {
+  var rows = JSON.parse(APP.$("teacherTable").querySelector("tbody").dataset.rows || "[]");
+  if (!rows.length) { APP.toast("本机还没有学生档案，先让学生导出 JSON 再导入。"); return; }
+  var head = ["学号", "姓名", "班级/组", "分层", "掌握度", "预测命中", "解释质量", "后测", "迁移题", "卡点", "操作数", "轨迹条数", "主要错因", "时长(分钟)"];
+  APP.download("势阱_全班学情_" + new Date().toISOString().slice(0, 10) + ".csv", [head.join(",")].concat(rows.map(function (r) { return r.join(","); })).join("\n"));
+  APP.toast("全班 CSV 已导出。");
+};
+
+/* ---------- 卡点监测 ---------- */
+APP.watchStall = function () {
+  setInterval(function () {
+    if (APP.state.stage !== "experiment") { lastAct = Date.now(); return; }
+    var idle = Date.now() - lastAct;
+    var t = APP.tasks[APP.state.taskIdx];
+    if (idle > 24000 && !stallMarked[t.id]) {
+      stallMarked[t.id] = true;
+      APP.state.counts.stall++;
+      APP.log("stall", t.id + " 停留 " + Math.round(idle / 1000) + " s 未操作");
+      APP.toast("停了一会儿了 —— 要不要先把这组数据记下来，再换个参数对照？");
+    }
+  }, 8000);
+};
+
+/* ---------- 波包动画 ---------- */
+APP.packetTimer = null;
+APP.togglePacket = function () {
+  var s = APP.state.sim;
+  s.playing = !s.playing;
+  APP.$("playPacket").innerHTML = s.playing
+    ? '<svg class="i i-sm" aria-hidden="true"><use href="#ic-reset"/></svg>暂停'
+    : '<svg class="i i-sm" aria-hidden="true"><use href="#ic-play"/></svg>播放';
+  if (s.playing) {
+    var step = function () {
+      if (!APP.state.sim.playing) return;
+      APP.state.sim.phase += 0.09;
+      if (APP.state.sim.phase > Math.PI * 40) APP.state.sim.phase -= Math.PI * 40;
+      APP.chart.drawPacket(APP.$("packetCanvas"), APP.state.sim.n1, APP.state.sim.n2, APP.aInNm(), APP.state.sim.w, APP.state.sim.phase);
+      APP.renderReadouts();
+      APP.packetTimer = requestAnimationFrame(step);
+    };
+    APP.log("play-packet", "开始播放叠加态演化");
+    APP.packetTimer = requestAnimationFrame(step);
+  } else {
+    cancelAnimationFrame(APP.packetTimer);
+  }
+};
+
+/* ---------- 初始化 ---------- */
+APP.init = function () {
+  /* 登记 */
+  APP.$("enrollmentForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var sid = APP.$("studentNumber").value.trim();
+    var name = APP.$("fullName").value.trim();
+    var grp = APP.$("learnerGroup").value.trim();
+
+    /* 逐字段校验：错误显示在字段旁，另在表单顶部给可聚焦摘要 */
+    var problems = [];
+    APP.setFieldError("studentNumber", "studentNumberErr", "");
+    APP.setFieldError("fullName", "fullNameErr", "");
+    if (!sid) { APP.setFieldError("studentNumber", "studentNumberErr", "请填写学号"); problems.push(["studentNumber", "请填写学号"]); }
+    else if (!/^[A-Za-z0-9_-]{2,40}$/.test(sid)) { APP.setFieldError("studentNumber", "studentNumberErr", "学号只能是字母、数字、下划线或连字符"); problems.push(["studentNumber", "学号格式不对"]); }
+    if (!name) { APP.setFieldError("fullName", "fullNameErr", "请填写姓名"); problems.push(["fullName", "请填写姓名"]); }
+
+    var box = APP.$("enrollErr"), list = APP.$("enrollErrList");
+    if (problems.length) {
+      list.innerHTML = problems.map(function (pr) {
+        return '<li><a href="#' + pr[0] + '">' + pr[1] + "</a></li>";
+      }).join("");
+      box.hidden = false;
+      box.focus();
+      APP.announce("还有 " + problems.length + " 项信息需要补充");
+      return;
+    }
+    box.hidden = true;
+    var existed = APP.resume(sid);
+    if (!existed) {
+      APP.state.student = { id: sid, name: name, group: grp };
+      APP.state.t0 = new Date().toISOString();
+    } else {
+      APP.state.student.name = name;
+      if (grp) APP.state.student.group = grp;
+    }
+    APP.$("enrolledName").textContent = name + " · " + sid;
+    APP.$("enrollment").hidden = true;
+    APP.$("learningContent").hidden = false;
+    APP.$("rail").hidden = false;
+    APP.$("reviewConcepts").hidden = false;
+    APP.announce("已进入学习流程，当前是前测");
+    APP.log(existed ? "resume" : "enroll", name + " / " + sid);
+    APP.save();
+    if (existed) {
+      APP.toast("已恢复上次的进度 —— 接着往下走。");
+      APP.go(APP.state.stage || "pretest");
+      if (APP.state.stage === "experiment") { APP.renderTaskTabs(); APP.renderTask(); }
+    } else {
+      APP.go("pretest");
+      APP.renderQuestions("pretestQuestions", APP.pretest, "pretest");
+    }
+  });
+
+  /* 前测提交 */
+  APP.$("pretestSubmit").addEventListener("click", function () {
+    var miss = [];
+    APP.pretest.forEach(function (q) {
+      var a = APP.state.pretest[q.id] || {};
+      if (a.pick === undefined) miss.push("第 " + (APP.pretest.indexOf(q) + 1) + " 题没选");
+      else if (!a.why || a.why.trim().length < 2) miss.push("第 " + (APP.pretest.indexOf(q) + 1) + " 题没写理由");
+    });
+    if (miss.length) { APP.toast("还差：" + miss.slice(0, 2).join("；")); return; }
+    APP.log("submit-pretest", "5 题完成");
+    APP.save();
+    APP.go("concepts");
+  });
+
+  APP.$("conceptsDone").addEventListener("click", function () { APP.go("experiment"); });
+  APP.$("reviewConcepts").addEventListener("click", function () { APP.go("concepts"); });
+
+  /* 任务交互 */
+  APP.$("lockPredict").addEventListener("click", function () {
+    var t = APP.tasks[APP.state.taskIdx], st = APP.state.tasks[t.id];
+    if (st.pred === null || st.pred === undefined) { APP.toast("先选一个答案再锁定。"); return; }
+    st.predLocked = true;
+    st.predRight = st.pred === t.predict.ans;
+    APP.log("lock-predict", t.id + " 选 " + st.pred + " 答案 " + t.predict.ans);
+    APP.renderTask();
+    APP.toast(st.predRight ? "预测锁定 —— 去调参验证它。" : "预测锁定。下面请优先检验你自己这条。");
+  });
+
+  APP.$("explainText").addEventListener("input", function (e) {
+    APP.state.tasks[APP.tasks[APP.state.taskIdx].id].explain = e.target.value;
+    APP.save();
+  });
+  APP.$("submitTask").addEventListener("click", APP.submitTask);
+  APP.$("recordPoint").addEventListener("click", APP.recordPoint);
+  APP.$("playPacket").addEventListener("click", APP.togglePacket);
+  APP.$("resetPacket").addEventListener("click", function () {
+    APP.state.sim.phase = 0; APP.state.sim.playing = false;
+    APP.$("playPacket").innerHTML = '<svg class="i i-sm" aria-hidden="true"><use href="#ic-play"/></svg>播放';
+    APP.afterSimChange("t3");
+  });
+
+  /* 后测提交 */
+  APP.$("posttestSubmit").addEventListener("click", function () {
+    var miss = [];
+    APP.posttest.forEach(function (q, i) {
+      var a = APP.state.posttest[q.id] || {};
+      if (a.pick === undefined) miss.push("第 " + (i + 1) + " 题没选");
+      else if (!a.why || a.why.trim().length < 2) miss.push("第 " + (i + 1) + " 题没写理由");
+    });
+    if (miss.length) { APP.toast("还差：" + miss.slice(0, 2).join("；")); return; }
+    APP.log("submit-posttest", "6 题完成");
+    APP.save();
+    APP.go("profile");
+  });
+
+  /* 记录面板 */
+  APP.$("toggleRecords").addEventListener("click", function () {
+    var b = APP.$("recordList"), btn = APP.$("toggleRecords");
+    b.hidden = !b.hidden;
+    btn.setAttribute("aria-expanded", b.hidden ? "false" : "true");
+    if (!b.hidden) { APP.renderTrail(); APP.announce("已展开最近 60 条轨迹"); }
+  });
+  APP.$("clearRecords").addEventListener("click", function () {
+    if (!confirm("清空本机的探究记录？导出的文件不受影响。")) return;
+    APP.state.trail = []; APP.state.counts = { stall: 0, ops: 0, hint: 0 };
+    APP.log("clear-trail", "学生主动清空"); APP.renderTrail(); APP.toast("轨迹已清空。");
+  });
+  APP.$("exportCsv").addEventListener("click", function () {
+    APP.download("势阱_探究轨迹_" + APP.state.student.name + ".csv", APP.trailCsv());
+    APP.toast("轨迹 CSV 已导出。");
+  });
+  APP.$("exportJson").addEventListener("click", function () {
+    APP.download("势阱_完整数据_" + APP.state.student.name + ".json", JSON.stringify({ app: "well-lab", ver: APP.ver, profile: APP.state }, null, 2), "application/json");
+    APP.toast("完整数据 JSON 已导出。");
+  });
+  APP.$("exportProfileCsv").addEventListener("click", APP.exportProfileCsv);
+  APP.$("exportProfileJson").addEventListener("click", APP.exportProfileJson);
+
+  /* 教师端 */
+  var lastFocus = null;
+  APP.openTeacher = function () {
+    lastFocus = document.activeElement;
+    var m = APP.$("teacherModal");
+    m.classList.add("on");
+    APP.renderTeacher();
+    var box = m.querySelector(".modal-box");
+    if (box) box.focus();
+    APP.announce("教师端已打开，按 Esc 关闭");
+  };
+  APP.closeTeacher = function () {
+    var m = APP.$("teacherModal");
+    m.classList.remove("on");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+
+  APP.$("openTeacher").addEventListener("click", APP.openTeacher);
+  APP.$("closeTeacher").addEventListener("click", APP.closeTeacher);
+  APP.$("teacherModal").addEventListener("click", function (e) {
+    if (e.target.id === "teacherModal") APP.closeTeacher();
+  });
+
+  /* 焦点陷阱：Tab 不逃出对话框，Esc 关闭 */
+  APP.$("teacherModal").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.stopPropagation(); APP.closeTeacher(); return; }
+    if (e.key !== "Tab") return;
+    var focusables = this.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([hidden]):not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+    var first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === this.querySelector(".modal-box"))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  });
+  APP.$("teacherExportCsv").addEventListener("click", APP.teacherExportCsv);
+  APP.$("teacherClear").addEventListener("click", function () {
+    if (!confirm("清空本机所有学生档案？请确认你已导出备份。")) return;
+    APP.index().forEach(function (k) { localStorage.removeItem(APP.keyFor(k)); });
+    localStorage.removeItem(APP.idxKey());
+    APP.imported = [];
+    APP.renderTeacher(); APP.toast("本机档案已清空。");
+  });
+  APP.$("teacherImport").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var j = JSON.parse(fr.result);
+        var arr = Array.isArray(j) ? j : (j.profile ? [j.profile] : [j]);
+        arr.forEach(function (s) { if (s && s.student) APP.imported.push(s); });
+        APP.renderTeacher();
+        APP.toast("已导入 " + arr.length + " 份档案。");
+      } catch (err) { APP.toast("JSON 解析失败，检查文件是否完整。"); }
+      e.target.value = "";
+    };
+    fr.readAsText(f);
+  });
+
+  /* 键盘：空格播放（仅当焦点不在输入/按钮上，避免抢走打字与按钮激活） */
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space") return;
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(tag)) return;
+    if (document.activeElement && document.activeElement.isContentEditable) return;
+    if (APP.state.stage !== "experiment") return;
+    if (APP.tasks[APP.state.taskIdx].id !== "t3") return;
+    e.preventDefault(); APP.togglePacket();
+  });
+
+  window.addEventListener("resize", function () {
+    if (!APP.$("learningContent").hidden && APP.state.stage === "experiment") APP.drawAll();
+  });
+
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      clearTimeout(APP._roT);
+      APP._roT = setTimeout(function () {
+        if (!APP.$("learningContent").hidden && APP.state.stage === "experiment") APP.drawAll();
+      }, 120);
+    });
+    ["eaCanvas", "levelCanvas", "psiCanvas", "packetCanvas"].forEach(function (id) {
+      var el = APP.$(id); if (el) ro.observe(el);
+    });
+  }
+
+  APP.watchStall();
+
+  /* 若浏览器里已有档案，直接填充学号，方便继续 */
+  var idx = APP.index();
+  if (idx.length) {
+    APP.$("studentNumber").value = idx[idx.length - 1];
+    APP.$("profileStatus").textContent = "检测到本机已有上次学习记录（学号 " + idx[idx.length - 1] + "），输入同一学号会自动恢复。";
+  }
+};
+
+document.addEventListener("DOMContentLoaded", APP.init);
+</script>
+</body>
+</html>
