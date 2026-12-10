@@ -668,6 +668,179 @@ canvas{width:100%;border-radius:var(--r-xs)}
   canvas{max-width:100%}
 }
 
+/* ============================================================
+   内置 AI 助教 + 自评/互评（v1.1）
+   ============================================================ */
+
+/* ---------- 图标按钮（通用） ---------- */
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text-3);cursor:pointer;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.icon-btn:hover{background:var(--surface-3);color:var(--text);border-color:var(--border-strong)}
+.icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 悬浮入口 ---------- */
+.tutor-fab{position:fixed;right:var(--s6);bottom:var(--s6);z-index:70;display:inline-flex;align-items:center;
+  gap:var(--s2);min-height:48px;padding:0 var(--s5);border-radius:var(--r-pill);
+  border:1px solid var(--accent-line);background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-size:var(--fs-14);font-weight:600;cursor:pointer;
+  box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 1px rgba(79,227,193,.18);
+  transition:transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.tutor-fab:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(79,227,193,.3)}
+.tutor-fab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tutor-fab[hidden]{display:none}
+
+/* ---------- 抽屉 ---------- */
+.tutor{position:fixed;right:var(--s6);bottom:calc(var(--s6) + 58px);z-index:71;
+  width:394px;max-width:calc(100vw - 32px);height:min(624px,calc(100vh - 152px));
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);
+  box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.tutor[hidden]{display:none}
+
+.tutor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);
+  padding:var(--s4) var(--s4) var(--s3);border-bottom:1px solid var(--border);background:var(--surface-2)}
+.tutor-head h2{margin:2px 0 0;font-size:var(--fs-15);letter-spacing:-.01em}
+.tutor-acts{display:flex;gap:var(--s1)}
+
+/* ---------- 设置面板 ---------- */
+.tutor-cfg{padding:var(--s4);border-bottom:1px solid var(--border);background:var(--surface-2);
+  max-height:62%;overflow-y:auto}
+.tutor-cfg .field{display:grid;gap:5px;margin-top:var(--s3)}
+.tutor-cfg .field label{font-size:var(--fs-12);color:var(--text-2)}
+.tutor-cfg .field input{min-height:40px;padding:8px 10px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--inset);color:var(--text);
+  font:inherit;font-size:var(--fs-13)}
+.tutor-cfg .field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.tutor-cfg-acts{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s4);flex-wrap:wrap}
+
+/* ---------- 对话 ---------- */
+.tutor-msgs{flex:1;overflow-y:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);
+  scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.tbubble{max-width:90%;font-size:var(--fs-13);line-height:1.66}
+.tbubble.bot{align-self:flex-start}
+.tbubble.me{align-self:flex-end;padding:9px 13px;border-radius:var(--r) var(--r) 4px var(--r);
+  background:var(--accent-weak);border:1px solid var(--accent-line);color:var(--text);word-break:break-word}
+.tbubble.bot .ttext{padding:10px 13px;border-radius:var(--r) var(--r) var(--r) 4px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+.tbubble.bot .ttext b{color:var(--text);font-weight:600}
+.tbubble.bot .ttext u{text-decoration-color:var(--amber);text-underline-offset:2px}
+.tmeta{font-size:var(--fs-11);color:var(--text-4);margin-top:5px;letter-spacing:.02em}
+.tbubble.me .tmeta{text-align:right}
+.twarn{color:var(--amber)}
+
+.tutor-think{display:flex;align-items:center;gap:5px;padding:0 var(--s4) var(--s2);
+  font-size:var(--fs-12);color:var(--text-4)}
+.tutor-think[hidden]{display:none}
+.tutor-think .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.5;
+  animation:tblink 1.1s infinite ease-in-out}
+.tutor-think .dot:nth-child(2){animation-delay:.16s}
+.tutor-think .dot:nth-child(3){animation-delay:.32s}
+@keyframes tblink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+
+/* ---------- 快捷问题 ---------- */
+.tutor-chips{display:flex;gap:var(--s2);overflow-x:auto;padding:0 var(--s4) var(--s3);
+  scrollbar-width:none}
+.tutor-chips::-webkit-scrollbar{display:none}
+.tchip{flex:0 0 auto;font-size:var(--fs-12);padding:7px 11px;min-height:32px;
+  border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text-3);cursor:pointer;white-space:nowrap;font:inherit;
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.tchip:hover{background:var(--surface-3);color:var(--text)}
+.tchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 输入区 ---------- */
+.tutor-form{display:flex;align-items:flex-end;gap:var(--s2);padding:var(--s3) var(--s4) var(--s4);
+  border-top:1px solid var(--border);background:var(--surface)}
+.tutor-form textarea{flex:1;resize:none;min-height:44px;max-height:112px;padding:11px 12px;
+  border-radius:var(--r-sm);border:1px solid var(--border);background:var(--inset);
+  color:var(--text);font:inherit;font-size:var(--fs-13);line-height:1.5}
+.tutor-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.tutor-form textarea::placeholder{color:var(--text-4)}
+
+/* ============================================================
+   自评 / 互评
+   ============================================================ */
+.assess-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+  padding:var(--s5);margin-bottom:var(--s4)}
+.assess-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
+.assess-head h3{margin:4px 0 0;font-size:var(--fs-17);letter-spacing:-.01em}
+.assess-tag{flex:0 0 auto;font-size:var(--fs-11);padding:3px 9px;border-radius:var(--r-pill);
+  background:var(--surface-3);color:var(--text-3);border:1px solid var(--border);white-space:nowrap}
+.assess-tag.ok{background:rgba(95,224,154,.12);color:var(--green);border-color:rgba(95,224,154,.34)}
+
+.assess-comp{display:flex;align-items:center;gap:var(--s3);margin:var(--s4) 0 0}
+.assess-comp label{font-size:var(--fs-13);color:var(--text-2);white-space:nowrap}
+.assess-comp input[type=range]{flex:1;min-height:32px;accent-color:var(--accent);cursor:pointer}
+.assess-comp output{font-family:var(--font-mono);font-size:var(--fs-13);color:var(--accent);
+  min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+
+.assess-sub{font-size:var(--fs-13);margin:var(--s5) 0 var(--s2);color:var(--text-2);font-weight:600}
+.assess-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.assess-item{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding:10px 12px;background:var(--inset);border:1px solid var(--border);border-radius:var(--r-sm)}
+.assess-q{font-size:var(--fs-13);color:var(--text-2);line-height:1.55}
+
+.seg{display:inline-flex;gap:4px;flex:0 0 auto}
+.seg-b{width:36px;height:36px;border-radius:var(--r-xs);border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text-3);font:inherit;font-size:var(--fs-13);cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.seg-b:hover{background:var(--surface-3);color:var(--text)}
+.seg-b.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.seg-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.assess-card .field{display:grid;gap:6px;margin-top:var(--s4)}
+.assess-card .field label{font-size:var(--fs-13);color:var(--text-2);line-height:1.6}
+.assess-card textarea{width:100%;padding:11px 12px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--inset);color:var(--text);font:inherit;font-size:var(--fs-13);line-height:1.62;resize:vertical}
+.assess-card textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.assess-card textarea::placeholder{color:var(--text-4)}
+
+.assess-acts{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  margin-top:var(--s4);flex-wrap:wrap}
+.assess-note{background:var(--inset)}
+
+.table-wrap{overflow-x:auto;margin-top:var(--s3)}
+.peer-table{width:100%;border-collapse:collapse;font-size:var(--fs-12)}
+.peer-table th,.peer-table td{padding:8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.peer-table th{color:var(--text-3);font-weight:600;white-space:nowrap}
+.peer-table td{align-items:center}
+.peer-table input[type=text],.peer-table select{width:100%;min-height:38px;padding:6px 8px;
+  border-radius:var(--r-xs);border:1px solid var(--border);background:var(--inset);
+  color:var(--text);font:inherit;font-size:var(--fs-12)}
+.peer-table input[type=text]:focus-visible,.peer-table select:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.peer-table .icon-btn{width:32px;height:32px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:640px){
+  .tutor{right:0;left:0;bottom:0;width:auto;max-width:none;height:84vh;
+    border-radius:var(--r-lg) var(--r-lg) 0 0;border-bottom:0}
+  .tutor-fab{right:var(--s4);bottom:var(--s4);min-height:52px;padding:0 var(--s5)}
+  .assess-card{padding:var(--s4)}
+  .assess-item{flex-direction:column;align-items:stretch;gap:10px}
+  .seg{justify-content:space-between}
+  .seg-b{width:44px;height:44px;font-size:var(--fs-14)}
+  .peer-table{min-width:560px}
+  .assess-acts{flex-direction:column;align-items:stretch}
+  .assess-acts .btn{justify-content:center}
+}
+@media (min-width:641px) and (max-width:1024px){
+  .tutor{width:360px}
+}
+@media print{.tutor,.tutor-fab{display:none !important}}
+
+/* 窄屏防撑破：宽表格 / 长数字把 grid 链撑开时，逐级允许收缩 */
+.shell > .content, .content, .wrap, .panel.stage, #learningContent, .assess-card, .table-wrap{min-width:0}
+
+/* 移动端：悬浮按钮收敛成圆形图标，页面底部留出让位空间 */
+@media (max-width:640px){
+  .stage{padding-bottom:96px}
+  .tutor-fab{width:52px;height:52px;min-height:52px;padding:0;justify-content:center;border-radius:50%}
+  .tutor-fab span{display:none}
+  .tutor-fab .i{width:20px;height:20px}
+}
+
 </style>
 </head>
 <body>
@@ -984,8 +1157,24 @@ canvas{width:100%;border-radius:var(--r-xs)}
         <div class="stage-foot">
           <p class="muted">导出后可交给教师作为互评 / 自评的参考底稿。</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="gotoReview">去做自评 / 互评 <svg class="i i-sm" aria-hidden="true"><use href="#ic-arrow"/></svg></button>
             <button class="btn" id="exportProfileJson"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出档案 JSON</button>
-            <button class="btn primary" id="exportProfileCsv"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出档案 CSV</button>
+            <button class="btn" id="exportProfileCsv"><svg class="i i-sm" aria-hidden="true"><use href="#ic-download"/></svg>导出档案 CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="stage-review" class="panel stage" hidden>
+        <div class="stage-head">
+          <div class="eyebrow">06 / REVIEW · 自评与互评</div>
+          <h1>回头看：你自己怎么评价这次探究</h1>
+          <p class="lead">项目要求的最后一条：<b style="color:var(--accent)">自评看完成度与知识、能力达成；互评看同伴的智能体设计与实现</b>。这一页不产生分数，只留下你判断的依据。</p>
+        </div>
+        <div id="reviewBody"></div>
+        <div class="stage-foot">
+          <p class="muted">自评与互评都只存在本机，导出后交给老师或组长。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="backToProfile"><svg class="i i-sm" aria-hidden="true"><use href="#ic-arrow"/></svg>回到学习档案</button>
           </div>
         </div>
       </section>
@@ -1751,7 +1940,8 @@ APP.steps = [
   { id: "concepts", name: "概念" },
   { id: "experiment", name: "实验" },
   { id: "posttest", name: "后测" },
-  { id: "profile", name: "档案" }
+  { id: "profile", name: "档案" },
+  { id: "review", name: "评价" }
 ];
 
 APP.renderStepper = function () {
@@ -1764,7 +1954,7 @@ APP.renderStepper = function () {
   var pct = Math.round((cur + 1) / APP.steps.length * 100);
   APP.$("progressBar").style.width = pct + "%";
   APP.$("progressLabel").textContent = "第 " + (cur + 1) + " / " + APP.steps.length + " 步";
-  var hints = { pretest: "先写下直觉", concepts: "三块积木", experiment: "只改一个变量", posttest: "对照你自己", profile: "看清下一步" };
+  var hints = { pretest: "先写下直觉", concepts: "三块积木", experiment: "只改一个变量", posttest: "对照你自己", profile: "看清下一步", review: "自评与互评" };
   APP.$("progressHint").textContent = hints[APP.state.stage] || "";
   APP.renderRail();
 };
@@ -1775,7 +1965,8 @@ APP.stepMeta = {
   concepts:   { icon: "ic-target", hint: "三块积木" },
   experiment: { icon: "ic-flask", hint: "三个控制变量任务" },
   posttest:   { icon: "ic-check", hint: "含 1 道迁移题" },
-  profile:    { icon: "ic-chart", hint: "分层与错因" }
+  profile:    { icon: "ic-chart", hint: "分层与错因" },
+  review:     { icon: "ic-user",  hint: "自评与互评" }
 };
 
 APP.renderRail = function () {
@@ -2170,6 +2361,787 @@ APP.renderTrail = function () {
   APP.$("recordCount").textContent = APP.state.trail.length;
 };
 
+/* ===== 50-tutor.js ===== */
+/* 50-tutor.js — 内置 AI 助教：本地知识引擎（默认，离线）+ 可选模型直连 */
+
+APP.tutor = (function () {
+  var cfgKey = "well-lab:tutor-cfg";
+  var hist = [];
+  var cfg = null;
+  var built = false;
+  var busy = false;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- 实时上下文：所有回答都长在这上面 ---------- */
+  function ctx() {
+    var st = APP.state, s = st.sim;
+    var d = APP.derive();
+    var m = APP.mastery();
+    var errs = APP.errorProfile();
+    var t = APP.tasks[st.taskIdx] || {};
+    var stepIdx = APP.steps.map(function (x) { return x.id; }).indexOf(st.stage);
+    return {
+      stage: st.stage,
+      stepName: (APP.steps[stepIdx] || {}).name || st.stage,
+      stepNo: stepIdx + 1,
+      stepTot: APP.steps.length,
+      taskName: t.name || t.id || "",
+      a: d.a, aEff: d.aEff, unit: s.unit, finite: s.finite,
+      n: s.n, n1: s.n1, n2: s.n2, w: s.w,
+      E1: d.E1, En: d.En, dE: d.dE, beat: d.beat,
+      nodes: d.nodes, Nmax: d.Nmax,
+      m: m.m, level: m.level, levelName: (APP.levels[m.level] || {}).name || m.level,
+      pScore: m.pScore, eScore: m.eScore, qScore: m.qScore,
+      migrated: m.migrated,
+      errs: errs,
+      student: st.student || { name: "", id: "" },
+      minutes: APP.minutes ? APP.minutes() : 0
+    };
+  }
+
+  function aStr(c) { return c.a.toFixed(2) + " nm"; }
+  function eV(v) { return (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(3) : v.toFixed(4)) + " eV"; }
+  function errLine(c) {
+    if (!c.errs.length) return "目前没有检测到明显错因。";
+    return c.errs.slice(0, 3).map(function (e) {
+      return "· <b>" + e.code + " " + esc(e.name) + "</b>（出现 " + e.n + " 次）";
+    }).join("<br>");
+  }
+
+  /* ---------- 意图库：命中越具体分越高 ---------- */
+  var KL = [
+    {
+      id: "nodes",
+      kw: ["节点", "零点", "node", "零点数", "穿过"],
+      re: /(节点|零点)/,
+      ans: function (c) {
+        return "<b>井内节点数 = n − 1</b>，两个边界点 x = 0 和 x = a 恒为零，<u>不算</u>节点。" +
+          "<br>你现在 n = " + c.n + "，所以井内有 <b>" + c.nodes + "</b> 个零点。" +
+          "<br><br>为什么值得数：节点数就是 n 的指纹 —— 看到 3 个零点，就能断定这是 n = 4 的定态，不用去量能量。" +
+          "<br>想自己验证：切到「实验 · 任务 2」，把 n 从 1 拖到 6，看正弦穿过中线的次数是不是每档加 1。";
+      }
+    },
+    {
+      id: "formula",
+      kw: ["公式", "能级", "En", "E_n", "能量公式", "怎么算"],
+      re: /(能级|能量).*(公式|表达式|怎么算)|E.*=.*h/, 
+      ans: function (c) {
+        return "<b>Eₙ = n²h² / (8ma²) = n²·E₁</b>，其中 E₁ = h²/(8ma²)。" +
+          "<br>三个依赖方向分开记，别混：" +
+          "<br>· 对 n：<b>平方</b>增长，Eₙ ∝ n²" +
+          "<br>· 对 a：<b>反向平方</b>，E₁ ∝ 1/a²（井宽加倍 → 能量降到 1/4）" +
+          "<br>· 对 m：<b>反向一次</b>，E₁ ∝ 1/m" +
+          "<br><br>代入你现在的参数：a = " + aStr(c) + "，E₁ = <b>" + eV(c.E1) + "</b>，n = " + c.n + " 时 E" + c.n + " = <b>" + eV(c.En) + "</b>。";
+      }
+    },
+    {
+      id: "zeropoint",
+      kw: ["基态", "零点能", "为什么不为零", "能量为0", "最低能量"],
+      re: /(基态|最低).*(零|不为|0)|零点能/,
+      ans: function (c) {
+        return "<b>因为 Eₙ = n²E₁ 里 n 只能取正整数，n = 1 就给了最低的一档 E₁ > 0。</b>" +
+          "<br>更物理的说法：如果 E = 0，波函数就只能处处为零 —— 那等于说「找不到粒子」，和「粒子关在井里」矛盾。" +
+          "<br>这也是不确定关系的直接后果：把粒子限制在宽度 a 里，Δx 被压小，Δp 就必须变大，动能不可能归零。" +
+          "<br><br>量级感受：你现在 a = " + aStr(c) + "，E₁ = " + eV(c.E1) + "；把 a 收到 0.2 nm（原子尺度）试试，数字会跳一个量级。";
+      }
+    },
+    {
+      id: "width",
+      kw: ["井宽", "变宽", "变窄", "a 加倍", "宽度", "1/a2", "平方反比"],
+      re: /(井宽|宽度|a).*(加|减|变|翻)/,
+      ans: function (c) {
+        var half = c.E1 / 4;
+        return "<b>E₁ ∝ 1/a²</b>：井宽加倍，能量降到四分之一；井宽减半，能量涨四倍。" +
+          "<br>你现在的 a = " + aStr(c) + " → E₁ = " + eV(c.E1) + "；若把 a 翻倍，E₁ 会掉到约 <b>" + eV(half) + "</b>。" +
+          "<br><br>直觉：井越宽，电子被「挤」得越松，动能越小 —— 所以大井里能级密、小井里能级疏，这正是量子点靠尺寸调发光颜色的原因。" +
+          "<br>去实验「任务 1」自己拉一遍，把读数记进数据表，你就有一条 E₁–a 曲线了。";
+      }
+    },
+    {
+      id: "classic",
+      kw: ["经典", "对应原理", "均匀", "为什么均匀", "小球"],
+      re: /(经典|对应原理|均匀分布)/,
+      ans: function (c) {
+        return "<b>经典小球匀速往返，各处停留时间相同 → 概率密度是常数 1/a。</b>" +
+          "<br>量子这边：|ψₙ|² = (2/a)·sin²(nπx/a)，n 小的时候起伏极大，n 大时正弦平方被快速平均，<b>趋于 1/a</b> —— 这就是对应原理。" +
+          "<br><br>你现在 n = " + c.n + "，概率密度峰值 2/a ≈ " + (2 / (c.a * 1e-9)).toExponential(2) + " m⁻¹，和经典值 1/a 相比还差一截。" +
+          "<br>把 n 拉到 6 再看看图，峰和谷会密到眼睛分不开 —— 那一刻「量子」就退化成「经典」了。";
+      }
+    },
+    {
+      id: "mix",
+      kw: ["叠加", "拍", "波包", "拍频", "两个态", "震荡"],
+      re: /(叠加|拍频|波包|振荡|晃动)/,
+      ans: function (c) {
+        return "<b>两个定态叠起来，概率密度会随时间来回晃（拍）。</b>" +
+          "<br>关键量：ΔE = E₂ − E₁，拍频 ν = ΔE/h，周期 T = 1/ν。" +
+          "<br>你现在的 n₁ = " + c.n1 + "、n₂ = " + c.n2 + "：ΔE = <b>" + eV(c.dE) + "</b>，ν ≈ <b>" + (APP.fmtHz ? APP.fmtHz(c.beat) : c.beat.toExponential(2) + " Hz") + "</b>。" +
+          "<br><br>注意：真实周期在 10⁻¹⁵ s 量级，动画是极度慢放，不是「粒子在慢慢走」。" +
+          "<br>把 n₁ 和 n₂ 设成一样试试 —— 交叉项消失，|Ψ|² 完全不动，这正是「定态」的定义。";
+      }
+    },
+    {
+      id: "stationary",
+      kw: ["定态", "不随时间", "为什么不变", "驻波"],
+      re: /(定态|驻波)/,
+      ans: function (c) {
+        return "<b>定态 = 能量确定的态，|ψ|² 不随时间变。</b>" +
+          "<br>数学上：ψₙ(x,t) = ψₙ(x)·e^(−iEₙt/ħ)，取模平方时那个相位因子被自己乘掉了。" +
+          "<br>物理上：井里形成的是<b>驻波</b> —— 两个方向传播的波互相抵消掉行进的成分，只剩「站着不动」的图案。条件是井宽必须是半波长的整数倍：a = n·λ/2，反解出 λ = 2a/n。" +
+          "<br><br>你现在 n = " + c.n + "，对应 λ = " + (2 * c.a / c.n).toFixed(2) + " nm。";
+      }
+    },
+    {
+      id: "finite",
+      kw: ["有限深", "穿透", "势垒", "束缚态", "真实"],
+      re: /(有限深|穿透|束缚态)/,
+      ans: function (c) {
+        return "<b>有限深井：波函数会「渗」进壁里一点，等效井宽变大，能级整体下移。</b>" +
+          "<br>代价是：束缚态数目有限，不是无限多。按 U₀ = 2 eV 估算，你现在 a = " + aStr(c) + " 时最多装得下 <b>" + c.Nmax + "</b> 个束缚态。" +
+          "<br><br>界面上那个「有限深壁」开关用的是等效井宽 +30% 的示意模型 —— 方向对（更低、更少），数值不是严格解，别拿去当精确答案。" +
+          "<br>什么时候必须用有限深：半导体量子点、量子阱器件，壁高只有零点几 eV，穿透不能忽略。";
+      }
+    },
+    {
+      id: "dot",
+      kw: ["量子点", "发光", "颜色", "蓝移", "红移", "应用"],
+      re: /(量子点|发光|蓝移|红移)/,
+      ans: function (c) {
+        return "<b>量子点就是一口纳米级的井：尺寸决定能级，能级决定发光颜色。</b>" +
+          "<br>因为 E ∝ 1/a²，井越小 → 能级越高 → 跃迁放出的光子能量越大 → 颜色<b>偏蓝</b>；井大一点就偏红。同一个材料，只靠改尺寸就能调色 —— 这是显示器、生物荧光标记的原理。" +
+          "<br><br>你现在 a = " + aStr(c) + "、E₁ = " + eV(c.E1) + "；把它压到 0.5 nm，E₁ 会涨到约 " + eV(c.E1 * 4) + "，已经进入可见光邻域的量级了。";
+      }
+    },
+    {
+      id: "progress",
+      kw: ["进度", "到哪了", "第几步", "我还剩", "完成"],
+      re: /(进度|第几|还剩)/,
+      ans: function (c) {
+        return "你现在在<b>第 " + c.stepNo + " / " + c.stepTot + " 步：" + c.stepName + "</b>。" +
+          "<br>已记录 " + (APP.state.trail ? APP.state.trail.length : 0) + " 条探究轨迹、" + (APP.state.counts ? APP.state.counts.ops : 0) + " 次参数操作、" + (APP.state.counts ? APP.state.counts.stall : 0) + " 次卡点。" +
+          "<br>预测命中 " + Math.round(c.pScore * 100) + "%，解释质量 " + Math.round(c.eScore * 100) + "%，后测 " + Math.round(c.qScore * 100) + "%。" +
+          "<br><br>注意：这些数字<b>不进成绩</b>，只是给你自己看节奏用的。";
+      }
+    },
+    {
+      id: "error",
+      kw: ["错因", "错在哪", "哪里错", "我的问题", "薄弱"],
+      re: /(错因|错在|薄弱)/,
+      ans: function (c) {
+        var head = c.errs.length ? "你目前最集中的错因：<br>" + errLine(c) : "暂未检测到明显错因。";
+        var fix = c.errs.length ? "<br><br>怎么消：回到概念页找到对应那条，把「为什么」用自己的话讲一遍；再做一次同类任务，让系统看到你改判。" : "";
+        return head + fix + "<br><br>错因是<b>按标签统计的</b>：同一类错误出现两次以上才会被列出来，不是每错一次就记一笔。";
+      }
+    },
+    {
+      id: "next",
+      kw: ["下一步", "怎么办", "接着做", "建议", "提高", "上A"],
+      re: /(下一步|接着|建议|怎么提高)/,
+      ans: function (c) {
+        if (c.level === "A") return "你已经在<b>A 方法级</b>了。下一步别停在「会算」：换质量、开有限深壁、把 n 提到 6 看对应原理，或者自己设计一个「怎么用势阱模型解释量子点发光颜色」的小课题。";
+        if (c.level === "B") {
+          if (c.eScore < 0.5) return "你在<b>B 了解级</b>，最缺的是「用数据说话」：解释里至少写两个具体读数和一个方向判断，别只写结论。系统判解释质量看的是<b>数值核算</b>，不看关键词。";
+          if (c.qScore < 0.75) return "你在<b>B 了解级</b>，后测还有漏。重点回到概念②，把 E ∝ 1/a²、∝ n²、∝ 1/m 三条方向分开记 —— 这三条最容易串。";
+          return "你在<b>B 了解级</b>，基本盘稳了。把迁移题（换质量）自己想通，就能上 A。";
+        }
+        return "你现在在<b>C 需关注</b>。先别刷题：回到概念①②，把「为什么只能是驻波」「E₁ 为什么不为零」两句话自己讲一遍，再回来做任务一。";
+      }
+    },
+    {
+      id: "howto",
+      kw: ["怎么做实验", "任务怎么", "操作", "不会做", "步骤"],
+      re: /(怎么做|不会做|任务.*怎么)/,
+      ans: function (c) {
+        var t = APP.tasks[APP.state.taskIdx] || {};
+        return "当前任务是<b>" + esc(t.name || "") + "</b>。三个任务都是同一套动作：" +
+          "<br>① 先写下你的<b>预测</b>（锁定后不能改，这是为了拿到「预测命中」这条证据）" +
+          "<br>② 只改<b>一个</b>参数，每改一次点「记录这组读数」" +
+          "<br>③ 用你记到的数值写解释（至少两个读数 + 一个方向判断）" +
+          "<br><br>卡住超过 30 秒系统会记一次「卡点」—— 那不是扣分，是给老师的「这里需要讲」的信号。";
+      }
+    },
+    {
+      id: "score",
+      kw: ["评分", "怎么算分", "掌握度", "权重", "分层", "A级"],
+      re: /(评分|掌握度|权重|分层|A 级|怎么分)/,
+      ans: function (c) {
+        return "<b>掌握度 = 0.30×预测命中 + 0.40×解释质量 + 0.30×后测</b>。" +
+          "<br>分层是另一套判据，而且<b>掌握度不进档位</b>：" +
+          "<br>· <b>A 方法级</b>：掌握度 ≥ 0.75 <u>且</u> 迁移题通过" +
+          "<br>· <b>B 了解级</b>：掌握度 ≥ 0.40" +
+          "<br>· <b>C 需关注</b>：其余" +
+          "<br><br>你当前：掌握度 " + Math.round(c.m * 100) + "%，分层 <b>" + c.level + " " + esc(c.levelName) + "</b>，迁移题" + (c.migrated ? "已通过" : "未通过") + "。" +
+          "<br>按老师要求：掌握度只做内部节奏调节，<b>不给学生贴标签、不计入成绩</b>。";
+      }
+    },
+    {
+      id: "privacy",
+      kw: ["隐私", "数据", "上传", "保存", "泄露"],
+      re: /(隐私|上传|数据.*哪)/,
+      ans: function () {
+        return "所有数据只存在<b>你这台设备的浏览器</b>（localStorage），不会上传任何服务器，助教也是本地跑的。" +
+          "<br>要交给老师时，用档案页的「导出 JSON / CSV」自己决定给什么。" +
+          "<br>换设备或换浏览器 → 记录不跟着走，记得先导出。<br>清浏览器数据 → 记录会没，这是唯一的风险点。";
+      }
+    },
+    {
+      id: "help",
+      kw: ["你是谁", "你能做什么", "帮助", "你好"],
+      re: /(你是谁|能做什么|你好|hello|hi)/,
+      ans: function () {
+        return "我是这门课的<b>内置助教</b>：默认跑在本机的知识引擎上，不联网、不花钱。" +
+          "<br>能答：能级公式与三个依赖方向、节点数、基态零点能、叠加与拍、有限深、量子点、以及<b>你自己的进度 / 错因 / 下一步</b>。" +
+          "<br>想接更强的模型？点右上角齿轮，填一个 OpenAI 兼容的地址和 Key —— 开关由你决定，随时能关回本地模式。";
+      }
+    }
+  ];
+
+  function local(q) {
+    var c = ctx();
+    var text = String(q || "");
+    var best = null, bestScore = 0;
+    KL.forEach(function (k) {
+      var sc = 0;
+      k.kw.forEach(function (w) { if (text.indexOf(w) >= 0) sc += 2; });
+      if (k.re && k.re.test(text)) sc += 3;
+      if (sc > bestScore) { bestScore = sc; best = k; }
+    });
+    if (best && bestScore >= 2) return { html: best.ans(c), id: best.id };
+    return {
+      html: "这个问题我暂时没有把握，别让我瞎编。" +
+        "<br><br>我现在能确定回答的是：" +
+        "<br>· 能级公式与 a / n / m 三个方向" +
+        "<br>· 节点数为什么是 n − 1、边界为什么不算" +
+        "<br>· 基态零点能、叠加与拍频、有限深与量子点" +
+        "<br>· <b>你自己的</b>进度、错因、下一步怎么走" +
+        "<br><br>换个问法，或者点下面的快捷问题。",
+      id: "fallback"
+    };
+  }
+
+  /* ---------- 模型直连（可选） ---------- */
+  function loadCfg() {
+    try { cfg = JSON.parse(localStorage.getItem(cfgKey) || "null"); } catch (e) { cfg = null; }
+    return cfg;
+  }
+  function saveCfg(v) {
+    cfg = v;
+    try {
+      if (v && v.key) localStorage.setItem(cfgKey, JSON.stringify(v));
+      else localStorage.removeItem(cfgKey);
+    } catch (e) {}
+  }
+  function systemPrompt() {
+    var c = ctx();
+    return [
+      "你是《基础物理学B(2)》一维无限深方势阱探究页的内置助教。学生做的是：前测 → 概念 → 三个控制变量任务 → 后测 → 档案。",
+      "风格：中文，先给结论再给依据，句子短。不替学生做题，不直接给后测答案；被要求给答案时，改成给判断的依据。",
+      "关键物理（必须准确）：Eₙ = n²h²/(8ma²) = n²E₁；E₁ ∝ 1/a²、∝ n²、∝ 1/m；井内节点 = n − 1，边界恒为零不算；|ψₙ|² = (2/a)sin²(nπx/a)；驻波条件 a = nλ/2；叠加态拍频 ν = ΔE/h。",
+      "分层只做内部节奏，不给学生贴标签：A 方法级 = 掌握度≥0.75 且迁移题通过；B 了解级 = ≥0.40；C 需关注。掌握度不进档位。",
+      "学生当前状态（可直接引用）：",
+      "阶段 " + c.stepNo + "/" + c.stepTot + " " + c.stepName + "；井宽 a = " + aStr(c) + "；n = " + c.n + "；有限深 = " + (c.finite ? "开" : "关") + "；E₁ = " + eV(c.E1) + "；E" + c.n + " = " + eV(c.En) + "；节点 " + c.nodes + "；叠加 n₁=" + c.n1 + " n₂=" + c.n2 + " ΔE=" + eV(c.dE) + "。",
+      "掌握度 " + Math.round(c.m * 100) + "%，分层 " + c.level + "（" + c.levelName + "），预测 " + Math.round(c.pScore * 100) + "%，解释 " + Math.round(c.eScore * 100) + "%，后测 " + Math.round(c.qScore * 100) + "%；迁移题 " + (c.migrated ? "通过" : "未通过") + "。",
+      "错因：" + (c.errs.length ? c.errs.map(function (e) { return e.code + " " + e.name + "×" + e.n; }).join("、") : "无") + "。",
+      "回答控制在 220 字内，需要时用 2-3 个短行，不要长篇大论。"
+    ].join("\n");
+  }
+
+  function callModel(q) {
+    if (!cfg || !cfg.key || !cfg.endpoint) return Promise.reject(new Error("no-config"));
+    var msgs = [{ role: "system", content: systemPrompt() }].concat(
+      hist.slice(-8).map(function (h) { return { role: h.role === "me" ? "user" : "assistant", content: h.text }; }),
+      [{ role: "user", content: q }]
+    );
+    var ctrl = new AbortController();
+    var to = setTimeout(function () { ctrl.abort(); }, 45000);
+    return fetch(cfg.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+      body: JSON.stringify({ model: cfg.model || "deepseek-chat", temperature: 0.4, messages: msgs, max_tokens: 700 }),
+      signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(to);
+      if (!r.ok) return r.text().then(function (t) { throw new Error("HTTP " + r.status + " " + t.slice(0, 120)); });
+      return r.json();
+    }).then(function (j) {
+      var s = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!s) throw new Error("返回里没有内容");
+      return String(s).trim();
+    });
+  }
+
+  /* ---------- 渲染 ---------- */
+  function bubble(role, html, meta) {
+    var wrap = document.createElement("div");
+    wrap.className = "tbubble " + role;
+    var body = document.createElement("div");
+    body.className = "ttext";
+    if (role === "me") body.textContent = html; else body.innerHTML = html;
+    wrap.appendChild(body);
+    if (meta) {
+      var tag = document.createElement("div");
+      tag.className = "tmeta";
+      tag.textContent = meta;
+      wrap.appendChild(tag);
+    }
+    $("tutorMsgs").appendChild(wrap);
+    $("tutorMsgs").scrollTop = $("tutorMsgs").scrollHeight;
+  }
+
+  function thinking(on) {
+    var t = $("tutorThink");
+    if (!t) return;
+    t.hidden = !on;
+  }
+
+  function ask(q) {
+    q = String(q || "").trim();
+    if (!q || busy) return;
+    busy = true;
+    $("tutorInput").value = "";
+    bubble("me", q);
+    hist.push({ role: "me", text: q });
+
+    if (!cfg || !cfg.key) {
+      var r = local(q);
+      setTimeout(function () {
+        bubble("bot", r.html, "本地知识引擎");
+        hist.push({ role: "bot", text: r.html });
+        busy = false;
+      }, 220);
+      return;
+    }
+
+    thinking(true);
+    callModel(q).then(function (txt) {
+      thinking(false);
+      bubble("bot", esc(txt).replace(/\n/g, "<br>"), cfg.model || "模型");
+      hist.push({ role: "bot", text: txt });
+    }).catch(function (e) {
+      thinking(false);
+      var r = local(q);
+      bubble("bot", "<span class=\"twarn\">模型没接上（" + esc(e.message.slice(0, 80)) + "），先用本地引擎答：</span><br><br>" + r.html, "本地知识引擎（降级）");
+      hist.push({ role: "bot", text: r.html });
+    }).then(function () { busy = false; });
+  }
+
+  /* ---------- DOM ---------- */
+  var CHIPS = ["基态为什么没有节点？", "井宽加倍，E₁ 怎么变？", "我的错因怎么消？", "下一步该做什么？", "叠加态的拍是什么？"];
+
+  function build() {
+    if (built) return;
+    built = true;
+
+    var fab = document.createElement("button");
+    fab.id = "tutorFab";
+    fab.className = "tutor-fab";
+    fab.type = "button";
+    fab.setAttribute("aria-label", "打开 AI 助教");
+    fab.setAttribute("aria-expanded", "false");
+    fab.innerHTML = '<svg class="i" aria-hidden="true"><use href="#ic-book"/></svg><span>助教</span>';
+    document.body.appendChild(fab);
+
+    var box = document.createElement("aside");
+    box.id = "tutor";
+    box.className = "tutor";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "false");
+    box.setAttribute("aria-labelledby", "tutorTitle");
+    box.hidden = true;
+    box.innerHTML = [
+      '<header class="tutor-head">',
+      '  <div><div class="eyebrow">AI TUTOR · 内置助教</div><h2 id="tutorTitle">问点什么</h2></div>',
+      '  <div class="tutor-acts">',
+      '    <button type="button" class="icon-btn" id="tutorCfgBtn" aria-label="助教设置" aria-expanded="false">',
+      '      <svg class="i i-sm" aria-hidden="true"><use href="#ic-target"/></svg></button>',
+      '    <button type="button" class="icon-btn" id="tutorClose" aria-label="关闭助教">',
+      '      <svg class="i i-sm" aria-hidden="true"><use href="#ic-close"/></svg></button>',
+      '  </div>',
+      '</header>',
+      '<div class="tutor-cfg" id="tutorCfgPanel" hidden>',
+      '  <p class="tiny-txt muted">默认走<b>本地知识引擎</b>（离线、免费、不外传）。填下面三项可切换成任意 OpenAI 兼容模型；Key 只存在本机浏览器。</p>',
+      '  <div class="field"><label for="tutorEndpoint">接口地址</label>',
+      '    <input id="tutorEndpoint" type="url" placeholder="https://api.deepseek.com/v1/chat/completions" autocomplete="off"></div>',
+      '  <div class="field"><label for="tutorModel">模型名</label>',
+      '    <input id="tutorModel" type="text" placeholder="deepseek-chat" autocomplete="off"></div>',
+      '  <div class="field"><label for="tutorKey">API Key</label>',
+      '    <input id="tutorKey" type="password" placeholder="sk-..." autocomplete="off"></div>',
+      '  <div class="tutor-cfg-acts">',
+      '    <button type="button" class="btn tiny" id="tutorCfgClear">清空，回到本地</button>',
+      '    <button type="button" class="btn tiny primary" id="tutorCfgSave">保存并启用</button>',
+      '  </div>',
+      '  <p class="tiny-txt muted" id="tutorCfgState"></p>',
+      '</div>',
+      '<div class="tutor-msgs" id="tutorMsgs" role="log" aria-live="polite" aria-label="对话记录"></div>',
+      '<div class="tutor-think" id="tutorThink" hidden><span class="dot"></span><span class="dot"></span><span class="dot"></span> 正在想…</div>',
+      '<div class="tutor-chips" id="tutorChips"></div>',
+      '<form class="tutor-form" id="tutorForm">',
+      '  <label class="sr-only" for="tutorInput">向助教提问</label>',
+      '  <textarea id="tutorInput" rows="1" placeholder="问点什么…"></textarea>',
+      '  <button type="submit" class="btn tiny primary" id="tutorSend">发送</button>',
+      '</form>'
+    ].join("");
+    document.body.appendChild(box);
+
+    $("tutorChips").innerHTML = CHIPS.map(function (c) {
+      return '<button type="button" class="tchip">' + esc(c) + "</button>";
+    }).join("");
+    $("tutorChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".tchip");
+      if (b) ask(b.textContent);
+    });
+
+    fab.addEventListener("click", function () { toggle(); });
+    $("tutorClose").addEventListener("click", function () { close(); });
+    $("tutorForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      ask($("tutorInput").value);
+    });
+    $("tutorInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("tutorInput").value); }
+    });
+
+    $("tutorCfgBtn").addEventListener("click", function () {
+      var p = $("tutorCfgPanel");
+      p.hidden = !p.hidden;
+      $("tutorCfgBtn").setAttribute("aria-expanded", String(!p.hidden));
+      if (!p.hidden) { fillCfg(); $("tutorEndpoint").focus(); }
+    });
+    $("tutorCfgSave").addEventListener("click", function () {
+      var ep = $("tutorEndpoint").value.trim();
+      var md = $("tutorModel").value.trim();
+      var ky = $("tutorKey").value.trim();
+      if (!ep || !ky) { $("tutorCfgState").textContent = "地址和 Key 都要填。"; return; }
+      saveCfg({ endpoint: ep, model: md || "deepseek-chat", key: ky });
+      $("tutorCfgState").textContent = "已启用：" + (md || "deepseek-chat") + "（Key 仅存本机）";
+      $("tutorCfgPanel").hidden = true;
+      $("tutorCfgBtn").setAttribute("aria-expanded", "false");
+      bubble("bot", "已切到模型模式：<b>" + esc(md || "deepseek-chat") + "</b>。后面的话会走你填的接口，随时点齿轮切回本地。", "系统");
+    });
+    $("tutorCfgClear").addEventListener("click", function () {
+      saveCfg(null);
+      $("tutorEndpoint").value = ""; $("tutorModel").value = ""; $("tutorKey").value = "";
+      $("tutorCfgState").textContent = "已回到本地知识引擎。";
+      bubble("bot", "已切回<b>本地知识引擎</b>。数据不出本机。", "系统");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !$("tutor").hidden) close();
+    });
+  }
+
+  function fillCfg() {
+    if (!cfg) {
+      $("tutorCfgState").textContent = "当前：本地知识引擎（离线）。";
+      return;
+    }
+    $("tutorEndpoint").value = cfg.endpoint || "";
+    $("tutorModel").value = cfg.model || "";
+    $("tutorKey").value = cfg.key || "";
+    $("tutorCfgState").textContent = "当前：模型模式（" + (cfg.model || "deepseek-chat") + "）";
+  }
+
+  function welcome() {
+    if ($("tutorMsgs").children.length) return;
+    var c = ctx();
+    bubble("bot",
+      "我是这页的<b>内置助教</b>，跑在你本机，不联网。<br>" +
+      "你现在在第 " + c.stepNo + "/" + c.stepTot + " 步「" + esc(c.stepName) + "」，井宽 a = " + aStr(c) + "、n = " + c.n + "。" +
+      "<br><br>可以直接问我：概念为什么这样、<b>你的</b>错因怎么消、下一步该补哪块。", "本地知识引擎"
+    );
+  }
+
+  function open() {
+    build();
+    $("tutor").hidden = false;
+    $("tutorFab").setAttribute("aria-expanded", "true");
+    $("tutorFab").classList.add("on");
+    welcome();
+    setTimeout(function () { $("tutorInput").focus(); }, 60);
+  }
+  function close() {
+    $("tutor").hidden = true;
+    var f = $("tutorFab");
+    if (f) { f.setAttribute("aria-expanded", "false"); f.classList.remove("on"); f.focus(); }
+  }
+  function toggle() { if ($("tutor") && !$("tutor").hidden) close(); else open(); }
+
+  function init() {
+    build();
+    loadCfg();
+    /* 未进入学习流程前不显示悬浮按钮 */
+    if (APP.state && APP.state.student) $("tutorFab").hidden = false;
+    else $("tutorFab").hidden = true;
+  }
+  function showFab(on) {
+    var f = $("tutorFab");
+    if (f) f.hidden = !on;
+    if (!on && $("tutor") && !$("tutor").hidden) close();
+  }
+
+  return { init: init, open: open, close: close, toggle: toggle, ask: ask, ctx: ctx, local: local, showFab: showFab, cfg: loadCfg };
+})();
+
+/* ===== 60-assess.js ===== */
+/* 60-assess.js — 自评 / 互评（项目第五条要求） */
+
+APP.assess = (function () {
+  var KNOW = [
+    { id: "k1", t: "能写出 Eₙ = n²h²/(8ma²)，并分清对 a、n、m 的三个依赖方向" },
+    { id: "k2", t: "能解释井内节点数 = n − 1，以及边界点为什么不算节点" },
+    { id: "k3", t: "能说清基态能量为什么不可能为零" },
+    { id: "k4", t: "能描述两个定态叠加后，概率密度怎样随时间变化" }
+  ];
+  var SKILL = [
+    { id: "s1", t: "能自己设计「只改一个变量」的对照，并记录读数" },
+    { id: "s2", t: "能用记录到的具体数值解释现象，而不是背结论" },
+    { id: "s3", t: "能把结论迁移到新条件（换质量 / 换井宽 / 换材料）" }
+  ];
+  var DIMS = [
+    { id: "design", t: "设计合理性", d: "流程是否支持学生自己动手、自己下结论" },
+    { id: "usable", t: "可用性", d: "第一次用的人能不能不看说明就上手" },
+    { id: "science", t: "物理科学性", d: "公式、图与提示有没有硬伤" },
+    { id: "done", t: "完成度", d: "对照项目要求，功能是否齐全" }
+  ];
+  var bound = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function blankSelf() {
+    return { done: false, completion: 80, know: {}, skill: {}, note: "", at: null };
+  }
+  function ensure() {
+    var st = APP.state;
+    if (!st.selfEval) st.selfEval = blankSelf();
+    if (!Array.isArray(st.peerEval)) st.peerEval = [];
+    return st;
+  }
+
+  function seg(id, val, label) {
+    var h = '<div class="seg" role="radiogroup" aria-label="' + esc(label) + '">';
+    for (var i = 1; i <= 5; i++) {
+      h += '<button type="button" role="radio" aria-checked="' + (val === i ? "true" : "false") + '"' +
+        ' class="seg-b' + (val === i ? " on" : "") + '" data-seg="' + id + '" data-v="' + i + '">' + i + "</button>";
+    }
+    return h + "</div>";
+  }
+
+  function avgOf(obj, list) {
+    var s = 0, n = 0;
+    list.forEach(function (x) { var v = obj[x.id]; if (v) { s += v; n++; } });
+    return n ? +(s / n).toFixed(2) : 0;
+  }
+
+  function render() {
+    var st = ensure();
+    var box = $("reviewBody");
+    if (!box) return;
+    var m = APP.mastery();
+    var se = st.selfEval;
+
+    var knowHtml = KNOW.map(function (k) {
+      return '<li class="assess-item"><span class="assess-q">' + esc(k.t) + "</span>" + seg("know." + k.id, se.know[k.id] || 0, k.t) + "</li>";
+    }).join("");
+    var skillHtml = SKILL.map(function (k) {
+      return '<li class="assess-item"><span class="assess-q">' + esc(k.t) + "</span>" + seg("skill." + k.id, se.skill[k.id] || 0, k.t) + "</li>";
+    }).join("");
+
+    var peerRows = st.peerEval.length;
+    var peerHtml = st.peerEval.map(function (p, i) {
+      var cells = DIMS.map(function (d) {
+        var v = p.dims[d.id] || 0;
+        var opt = '<option value="0">—</option>';
+        for (var k = 1; k <= 5; k++) opt += '<option value="' + k + '"' + (v === k ? " selected" : "") + ">" + k + "</option>";
+        return '<td><select data-peer="' + i + '" data-dim="' + d.id + '" aria-label="' + esc(p.name || "成员") + " 的" + d.t + '">' + opt + "</select></td>";
+      }).join("");
+      return '<tr><td><input type="text" data-peer-name="' + i + '" value="' + esc(p.name || "") + '" placeholder="成员姓名" aria-label="被评人姓名"></td>' +
+        cells +
+        '<td><input type="text" data-peer-note="' + i + '" value="' + esc(p.note || "") + '" placeholder="一句具体建议" aria-label="给 ' + esc(p.name || "成员") + ' 的建议"></td>' +
+        '<td><button type="button" class="icon-btn" data-peer-del="' + i + '" aria-label="删除这一行">×</button></td></tr>';
+    }).join("");
+
+    box.innerHTML = [
+      '<div class="assess-card">',
+      '<div class="assess-head"><div><div class="eyebrow">SELF-ASSESSMENT · 自评</div>',
+      '<h3>这个选题，你自己做到哪一步了</h3></div>',
+      '<span class="assess-tag ' + (se.done ? "ok" : "") + '">' + (se.done ? "已提交" : "未提交") + "</span></div>",
+      '<p class="muted tiny-txt">自评只用于你回看自己的完成度，<b>不计入成绩、不影响分层</b>。按 1（很弱）到 5（能给别人讲清）给自己打分。</p>',
+      '<div class="assess-comp"><label for="selfComp">整体完成度</label>',
+      '<input id="selfComp" type="range" min="0" max="100" step="5" value="' + (se.completion || 0) + '" aria-describedby="selfCompVal">',
+      '<output id="selfCompVal">' + (se.completion || 0) + '%</output></div>',
+      '<h4 class="assess-sub">知识达成</h4><ul class="assess-list">' + knowHtml + "</ul>",
+      '<h4 class="assess-sub">能力达成</h4><ul class="assess-list">' + skillHtml + "</ul>",
+      '<div class="field"><label for="selfNote">一句话反思：这次探究里，你觉得自己最大的一个转变是什么？</label>',
+      '<textarea id="selfNote" rows="3" placeholder="例如：以前我以为「能量可以为 0」，自己把 a 拉大看到 E₁ 一直在降但降不到 0，才明白是被「关住」这件事本身逼出来的。">' + esc(se.note || "") + "</textarea></div>",
+      '<div class="assess-acts">',
+      '<span class="tiny-txt muted" id="selfAvg">知识均分 ' + avgOf(se.know, KNOW) + ' ／ 能力均分 ' + avgOf(se.skill, SKILL) + "</span>",
+      '<button type="button" class="btn primary" id="selfSubmit">提交自评</button>',
+      "</div>",
+      "</div>",
+
+      '<div class="assess-card">',
+      '<div class="assess-head"><div><div class="eyebrow">PEER-REVIEW · 互评</div>',
+      '<h3>给同伴的智能体设计提意见</h3></div>',
+      '<span class="assess-tag">' + peerRows + " 条</span></div>",
+      '<p class="muted tiny-txt">互评记录存在本机，导出的 CSV 交给组长汇总；老师那边可作为「互评底稿」。评分请具体到「哪一步不好用」，别只给分。</p>',
+      '<div class="table-wrap"><table class="peer-table"><thead><tr><th style="min-width:96px">被评人</th>' +
+      DIMS.map(function (d) { return '<th title="' + esc(d.d) + '">' + esc(d.t) + "</th>"; }).join("") +
+      '<th style="min-width:150px">一句建议</th><th style="width:36px"></th></tr></thead><tbody id="peerRows">' + peerHtml + "</tbody></table></div>",
+      '<div class="assess-acts">',
+      '<button type="button" class="btn tiny" id="peerAdd">＋ 添加一位成员</button>',
+      '<button type="button" class="btn tiny" id="peerExport"' + (peerRows ? "" : " disabled") + ">导出互评 CSV</button>",
+      "</div>",
+      "</div>",
+
+      '<div class="assess-card assess-note">',
+      '<div class="eyebrow">诊断参考</div>',
+      '<p class="muted tiny-txt" style="margin:6px 0 0">系统给你的分层是 <b>' + m.level + " " + esc((APP.levels[m.level] || {}).name || "") + "</b>（掌握度 " + Math.round(m.m * 100) + "%，仅内部调节用）。" +
+      "自评和它不一致是正常的 —— 那正好是可以和老师讨论的地方。</p>",
+      "</div>"
+    ].join("");
+
+    bind();
+  }
+
+  function bind() {
+    var box = $("reviewBody");
+    if (!box || bound) return;
+    bound = true;
+
+    box.addEventListener("click", function (e) {
+      var segBtn = e.target.closest("[data-seg]");
+      if (segBtn) {
+        var path = segBtn.getAttribute("data-seg").split(".");
+        var v = +segBtn.getAttribute("data-v");
+        var st = ensure();
+        if (path[0] === "know") st.selfEval.know[path[1]] = v;
+        else st.selfEval.skill[path[1]] = v;
+        var grp = segBtn.parentNode;
+        Array.prototype.forEach.call(grp.children, function (b) {
+          var on = b === segBtn;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        var av = $("selfAvg");
+        if (av) av.textContent = "知识均分 " + avgOf(st.selfEval.know, KNOW) + " ／ 能力均分 " + avgOf(st.selfEval.skill, SKILL);
+        APP.save();
+        return;
+      }
+      if (e.target.closest("#selfSubmit")) { submitSelf(); return; }
+      if (e.target.closest("#peerAdd")) {
+        ensure().peerEval.push({ name: "", dims: {}, note: "" });
+        APP.save(); render();
+        var rows = box.querySelectorAll("[data-peer-name]");
+        if (rows.length) rows[rows.length - 1].focus();
+        return;
+      }
+      var del = e.target.closest("[data-peer-del]");
+      if (del) {
+        var i = +del.getAttribute("data-peer-del");
+        ensure().peerEval.splice(i, 1);
+        APP.save(); render();
+        return;
+      }
+      if (e.target.closest("#peerExport")) { exportPeer(); return; }
+    });
+
+    box.addEventListener("input", function (e) {
+      var st = ensure();
+      var t = e.target;
+      if (t.id === "selfComp") {
+        st.selfEval.completion = +t.value;
+        var out = $("selfCompVal"); if (out) out.textContent = t.value + "%";
+        APP.save(); return;
+      }
+      if (t.id === "selfNote") { st.selfEval.note = t.value; APP.save(); return; }
+      if (t.hasAttribute("data-peer-name")) {
+        st.peerEval[+t.getAttribute("data-peer-name")].name = t.value; APP.save(); return;
+      }
+      if (t.hasAttribute("data-peer-note")) {
+        st.peerEval[+t.getAttribute("data-peer-note")].note = t.value; APP.save(); return;
+      }
+    });
+
+    box.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.hasAttribute("data-peer") && t.hasAttribute("data-dim")) {
+        var st = ensure();
+        var i = +t.getAttribute("data-peer");
+        st.peerEval[i].dims[t.getAttribute("data-dim")] = +t.value;
+        APP.save();
+      }
+    });
+  }
+
+  function submitSelf() {
+    var st = ensure();
+    var se = st.selfEval;
+    var kn = KNOW.filter(function (k) { return se.know[k.id]; }).length;
+    var sk = SKILL.filter(function (k) { return se.skill[k.id]; }).length;
+    if (kn < KNOW.length || sk < SKILL.length) {
+      APP.toast("还有 " + (KNOW.length - kn + SKILL.length - sk) + " 项没打分。");
+      return;
+    }
+    if (!se.note || se.note.trim().length < 8) {
+      APP.toast("反思至少写一句完整的话（8 字以上）。");
+      var n = $("selfNote"); if (n) n.focus();
+      return;
+    }
+    se.done = true;
+    se.at = new Date().toISOString();
+    APP.save();
+    APP.log("self-assess", "完成度 " + se.completion + "%");
+    APP.toast("自评已记录，会随档案一起导出。");
+    APP.announce("自评已提交");
+    render();
+    var box = $("reviewBody");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function exportPeer() {
+    var st = ensure();
+    if (!st.peerEval.length) { APP.toast("还没有互评记录。"); return; }
+    var head = ["被评人"].concat(DIMS.map(function (d) { return d.t; })).concat(["均分", "一句建议", "评议人", "时间"]);
+    var who = (st.student && st.student.name) || "";
+    var rows = st.peerEval.map(function (p) {
+      var vals = DIMS.map(function (d) { return p.dims[d.id] || ""; });
+      var nums = DIMS.map(function (d) { return p.dims[d.id] || 0; });
+      var avg = nums.filter(Boolean);
+      avg = avg.length ? (avg.reduce(function (a, b) { return a + b; }, 0) / avg.length).toFixed(2) : "";
+      return [p.name || "", vals, avg, p.note || "", who, new Date().toISOString().slice(0, 16).replace("T", " ")];
+    });
+    var csv = [head.join(",")].concat(rows.map(function (r) {
+      return r.map(function (v) {
+        if (Array.isArray(v)) return v.map(function (x) { return APP.esc(x); }).join(",");
+        return APP.esc(v);
+      }).join(",");
+    })).join("\n");
+    APP.download("势阱_互评_" + (who || "匿名") + ".csv", csv);
+    APP.toast("互评 CSV 已导出，交给组长汇总。");
+    APP.log("peer-export", st.peerEval.length + " 条");
+  }
+
+  function init() {
+    ensure();
+    var go = $("gotoReview");
+    if (go) go.addEventListener("click", function () { APP.go("review"); });
+    var back = $("backToProfile");
+    if (back) back.addEventListener("click", function () { APP.go("profile"); });
+  }
+
+  return { init: init, render: render, ensure: ensure };
+})();
+
 /* ===== 40-app.js ===== */
 /* 40-app.js — 事件、导出、教师端、主控 */
 
@@ -2201,7 +3173,7 @@ var lastAct = Date.now(), stallMarked = {};
 
 APP.go = function (stage) {
   APP.state.stage = stage;
-  ["pretest", "concepts", "experiment", "posttest", "profile"].forEach(function (s) {
+  ["pretest", "concepts", "experiment", "posttest", "profile", "review"].forEach(function (s) {
     var el = APP.$("stage-" + s); if (el) el.hidden = (s !== stage);
   });
   APP.renderStepper();
@@ -2209,6 +3181,7 @@ APP.go = function (stage) {
   if (stage === "experiment") { APP.renderTaskTabs(); APP.renderTask(); }
   if (stage === "posttest") { APP.renderQuestions("posttestQuestions", APP.posttest, "posttest"); }
   if (stage === "profile") { APP.renderProfile(); }
+  if (stage === "review") { if (APP.assess) APP.assess.render(); }
   if (stage === "concepts") { APP.renderConcepts(); }
   APP.log("enter-stage", stage);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2545,6 +3518,7 @@ APP.init = function () {
     APP.$("learningContent").hidden = false;
     APP.$("rail").hidden = false;
     APP.$("reviewConcepts").hidden = false;
+    if (APP.tutor) APP.tutor.showFab(true);
     APP.announce("已进入学习流程，当前是前测");
     APP.log(existed ? "resume" : "enroll", name + " / " + sid);
     APP.save();
@@ -2724,6 +3698,10 @@ APP.init = function () {
       var el = APP.$(id); if (el) ro.observe(el);
     });
   }
+
+  /* 内置助教与评价模块 */
+  if (APP.tutor) APP.tutor.init();
+  if (APP.assess) APP.assess.init();
 
   APP.watchStall();
 
